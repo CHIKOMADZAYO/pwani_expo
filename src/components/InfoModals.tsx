@@ -84,7 +84,8 @@ export function InfoModals({
     try {
       await signInWithGoogle();
       onClose();
-    } catch {
+    } catch (err: any) {
+      console.error('Google sign-in error:', err?.code, err?.message);
       setAuthError('Google sign-in failed or was cancelled. Please try again.');
     } finally {
       setAuthLoading(false);

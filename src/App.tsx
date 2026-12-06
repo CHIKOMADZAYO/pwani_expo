@@ -23,7 +23,7 @@ import {
   EXTRA_BOATS,
   INITIAL_BOATS,
 } from './data/boats';
-import { auth, signOutUser } from './firebase';
+import { auth, signOutUser, getGoogleRedirectResult } from './firebase';
 import {
   ensureUserProfile,
   StoredBooking,
@@ -113,6 +113,19 @@ export default function App() {
     const onQuota = () => setQuotaExceeded(true);
     window.addEventListener('gmp-quota-exceeded', onQuota);
     return () => window.removeEventListener('gmp-quota-exceeded', onQuota);
+  }, []);
+
+  // Complete any pending Google redirect sign-in
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        await getGoogleRedirectResult();
+      } catch {
+        // Redirect result may not exist on normal page loads; ignore.
+      }
+    })();
+    return () => { cancelled = true; };
   }, []);
 
   // Firebase Auth listener
