@@ -79,6 +79,7 @@ Google sign-in uses `signInWithRedirect` (see `src/firebase.ts`). For it to work
    - `localhost` (for local development)
    - your production domain (e.g. `your-app.firebaseapp.com`)
 4. The `oauthClientId` in `firebase-applet-config.json` must match a Google Cloud OAuth client ID created for a **Web application** with authorized JavaScript origins (`http://localhost:3000`) and redirect URIs (`https://neat-outlet-gg33w.firebaseapp.com/__/auth/handler`).
+5. For email/password sign up/sign in, enable **Email/Password** under Authentication → Sign-in method in Firebase Console.
 
 If sign-in fails, check the browser console — `InfoModals.tsx` now logs the Firebase auth error code and message.
 

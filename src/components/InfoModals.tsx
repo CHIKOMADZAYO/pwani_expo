@@ -1,7 +1,7 @@
 import { User } from 'firebase/auth';
 import { FormEvent, useState } from 'react';
 import { COASTAL_GUIDES, CoastalGuide, DestinationName } from '../data/boats';
-import { signInWithGoogle } from '../firebase';
+import { signInWithGoogle, signUpWithEmail, signInWithEmail } from '../firebase';
 import {
   cancelBookingRecord,
   sendCaptainMessage,
@@ -62,6 +62,9 @@ export function InfoModals({
   const [requestedGuideIds, setRequestedGuideIds] = useState<string[]>([]);
   const [authError, setAuthError] = useState<string | null>(null);
   const [authLoading, setAuthLoading] = useState(false);
+  const [authMode, setAuthMode] = useState<'signin' | 'signup'>('signin');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
 
   const [providerSubmitted, setProviderSubmitted] = useState(false);
   const [providerBusiness, setProviderBusiness] = useState('');
@@ -87,6 +90,24 @@ export function InfoModals({
     } catch (err: any) {
       console.error('Google sign-in error:', err?.code, err?.message);
       setAuthError('Google sign-in failed or was cancelled. Please try again.');
+    } finally {
+      setAuthLoading(false);
+    }
+  };
+
+  const handleEmailAuth = async () => {
+    setAuthError(null);
+    setAuthLoading(true);
+    try {
+      if (authMode === 'signup') {
+        await signUpWithEmail(email, password);
+      } else {
+        await signInWithEmail(email, password);
+      }
+      onClose();
+    } catch (err: any) {
+      console.error('Email auth error:', err?.code, err?.message);
+      setAuthError(err?.message ?? 'Email sign-in failed. Please try again.');
     } finally {
       setAuthLoading(false);
     }
@@ -418,10 +439,10 @@ export function InfoModals({
               </div>
               <div>
                 <h3 className="font-title text-title-lg text-light-on-surface">
-                  Save boats, bookings &amp; captain messages
+                  {authMode === 'signup' ? 'Create account' : 'Sign in'}
                 </h3>
                 <p className="text-body-md text-light-on-surface-variant mt-1">
-                  Sign in securely with your Google account to sync your coastal trips across devices.
+                  Save boats, bookings &amp; captain messages across devices.
                 </p>
               </div>
               {authError && (
@@ -429,17 +450,55 @@ export function InfoModals({
                   {authError}
                 </p>
               )}
-              <button
-                type="button"
-                disabled={authLoading}
-                onClick={handleGoogleSignIn}
-                className="w-full py-3 px-5 rounded-md bg-light-primary text-light-on-primary hover:bg-light-on-primary-container text-label-lg transition-colors inline-flex items-center justify-center gap-2 cursor-pointer"
-              >
-                <span className="material-symbols-outlined text-title-md" aria-hidden="true">
-                  login
-                </span>
-                <span>{authLoading ? 'Signing in...' : 'Continue with Google'}</span>
-              </button>
+              <form onSubmit={(e) => { e.preventDefault(); handleEmailAuth(); }} className="w-full flex flex-col gap-3">
+                <input
+                  type="email"
+                  placeholder="Email address"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  disabled={authLoading}
+                  className="w-full rounded-md border border-light-outline-variant px-3.5 py-2 text-body-md"
+                  required
+                  autoComplete={authMode === 'signup' ? 'email' : 'current-email'}
+                />
+                <input
+                  type="password"
+                  placeholder={authMode === 'signup' ? 'Create password' : 'Password'}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  disabled={authLoading}
+                  className="w-full rounded-md border border-light-outline-variant px-3.5 py-2 text-body-md"
+                  required
+                  autoComplete={authMode === 'signup' ? 'new-password' : 'current-password'}
+                />
+                <button
+                  type="submit"
+                  disabled={authLoading}
+                  className="w-full py-3 px-5 rounded-md bg-light-primary text-light-on-primary hover:bg-light-on-primary-container text-label-lg transition-colors inline-flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+                    {authMode === 'signup' ? 'person_add' : 'login'}
+                  </span>
+                  <span>{authLoading ? 'Processing...' : authMode === 'signup' ? 'Create account' : 'Sign in'}</span>
+                </button>
+                <p className="text-body-sm text-light-on-surface-variant">
+                  Or continue with Google:
+                </p>
+                <button
+                  type="button"
+                  disabled={authLoading}
+                  onClick={handleGoogleSignIn}
+                  className="w-full py-3 px-5 rounded-md border border-light-outline-variant bg-light-surface text-light-on-surface hover:bg-light-secondary-container text-label-lg transition-colors inline-flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+                    login
+                  </span>
+                  <span>{authLoading ? 'Signing in...' : 'Continue with Google'}</span>
+                </button>
+              </form>
+              <p className="text-body-sm text-light-on-surface-variant cursor-pointer select-none" onClick={() => setAuthMode(authMode === 'signin' ? 'signup' : 'signin')}>
+                {authMode === 'signin' ? "Don't have an account? Sign up" : 'Already have an account? Sign in'}
+              </p>
             </div>
           )}
 
