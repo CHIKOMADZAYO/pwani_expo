@@ -10,11 +10,15 @@ export type ActiveModalType =
   | 'auth'
   | 'bookings';
 
+export type PageView = 'home' | 'discovery' | 'details' | 'about' | 'contact';
+
 interface NavbarProps {
-  currentView: 'discovery' | 'details';
+  currentView: PageView;
+  onGoHome: () => void;
   onGoDiscovery: () => void;
+  onGoAbout: () => void;
+  onGoContact: () => void;
   onOpenModal: (modal: ActiveModalType) => void;
-  onScrollToFooter: () => void;
   user: User | null;
   onSignOut: () => void;
   bookingCount: number;
@@ -23,9 +27,11 @@ interface NavbarProps {
 
 export function Navbar({
   currentView,
+  onGoHome,
   onGoDiscovery,
+  onGoAbout,
+  onGoContact,
   onOpenModal,
-  onScrollToFooter,
   user,
   onSignOut,
   bookingCount,
@@ -44,10 +50,10 @@ export function Navbar({
     <header className="sticky top-0 z-40 bg-light-surface border-b border-light-outline-variant">
       <div className="max-w-7xl mx-auto px-4 lg:px-6 h-16 flex items-center justify-between gap-4">
         <a
-          href="#explore-boats"
+          href="#home"
           onClick={(e) => {
             e.preventDefault();
-            handleNavClick(onGoDiscovery);
+            handleNavClick(onGoHome);
           }}
           className="flex items-center gap-2.5 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-secondary rounded-md"
         >
@@ -63,15 +69,19 @@ export function Navbar({
             />
           </svg>
           <span className="font-headline text-headline-sm text-light-primary tracking-tight whitespace-nowrap shrink-0">
-            PwaniGo
+            Pwani Eco
           </span>
         </a>
 
         <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-5">
           <button
             type="button"
-            onClick={() => handleNavClick(onGoDiscovery)}
-            className="text-label-lg text-light-on-surface-variant whitespace-nowrap shrink-0 hover:text-light-primary transition-colors cursor-pointer"
+            onClick={() => handleNavClick(onGoHome)}
+            className={`text-label-lg whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+              currentView === 'home'
+                ? 'text-light-primary'
+                : 'text-light-on-surface-variant hover:text-light-primary'
+            }`}
           >
             Home
           </button>
@@ -79,9 +89,9 @@ export function Navbar({
             type="button"
             onClick={() => handleNavClick(onGoDiscovery)}
             className={`text-label-lg whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-              currentView === 'discovery'
-                ? 'text-light-primary hover:text-light-secondary'
-                : 'text-light-primary'
+              currentView === 'discovery' || currentView === 'details'
+                ? 'text-light-primary'
+                : 'text-light-on-surface-variant hover:text-light-primary'
             }`}
           >
             Explore Boats
@@ -95,22 +105,23 @@ export function Navbar({
           </button>
           <button
             type="button"
-            onClick={() => handleNavClick(() => onOpenModal('destinations'))}
-            className="text-label-lg text-light-on-surface-variant whitespace-nowrap shrink-0 hover:text-light-primary transition-colors cursor-pointer"
-          >
-            Destinations
-          </button>
-          <button
-            type="button"
-            onClick={() => handleNavClick(() => onOpenModal('about'))}
-            className="text-label-lg text-light-on-surface-variant whitespace-nowrap shrink-0 hover:text-light-primary transition-colors cursor-pointer"
+            onClick={() => handleNavClick(onGoAbout)}
+            className={`text-label-lg whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+              currentView === 'about'
+                ? 'text-light-primary'
+                : 'text-light-on-surface-variant hover:text-light-primary'
+            }`}
           >
             About Us
           </button>
           <button
             type="button"
-            onClick={() => handleNavClick(onScrollToFooter)}
-            className="text-label-lg text-light-on-surface-variant whitespace-nowrap shrink-0 hover:text-light-primary transition-colors cursor-pointer"
+            onClick={() => handleNavClick(onGoContact)}
+            className={`text-label-lg whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+              currentView === 'contact'
+                ? 'text-light-primary'
+                : 'text-light-on-surface-variant hover:text-light-primary'
+            }`}
           >
             Contact
           </button>
@@ -191,15 +202,21 @@ export function Navbar({
           <nav aria-label="Mobile navigation" className="flex flex-col gap-3">
             <button
               type="button"
-              onClick={() => handleNavClick(onGoDiscovery)}
-              className="py-1.5 text-left text-label-lg text-light-on-surface-variant"
+              onClick={() => handleNavClick(onGoHome)}
+              className={`py-1.5 text-left text-label-lg ${
+                currentView === 'home' ? 'text-light-primary' : 'text-light-on-surface-variant'
+              }`}
             >
               Home
             </button>
             <button
               type="button"
               onClick={() => handleNavClick(onGoDiscovery)}
-              className="py-1.5 text-left text-label-lg text-light-primary"
+              className={`py-1.5 text-left text-label-lg ${
+                currentView === 'discovery' || currentView === 'details'
+                  ? 'text-light-primary'
+                  : 'text-light-on-surface-variant'
+              }`}
             >
               Explore Boats
             </button>
@@ -212,10 +229,21 @@ export function Navbar({
             </button>
             <button
               type="button"
-              onClick={() => handleNavClick(() => onOpenModal('destinations'))}
-              className="py-1.5 text-left text-label-lg text-light-on-surface-variant"
+              onClick={() => handleNavClick(onGoAbout)}
+              className={`py-1.5 text-left text-label-lg ${
+                currentView === 'about' ? 'text-light-primary' : 'text-light-on-surface-variant'
+              }`}
             >
-              Destinations
+              About Us
+            </button>
+            <button
+              type="button"
+              onClick={() => handleNavClick(onGoContact)}
+              className={`py-1.5 text-left text-label-lg ${
+                currentView === 'contact' ? 'text-light-primary' : 'text-light-on-surface-variant'
+              }`}
+            >
+              Contact
             </button>
             <button
               type="button"

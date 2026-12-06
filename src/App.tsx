@@ -1,5 +1,6 @@
 import { onAuthStateChanged, User } from 'firebase/auth';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { AboutPageView } from './components/AboutPageView';
 import {
   BoatDetailsView,
   BookingSelection,
@@ -11,9 +12,11 @@ import {
   ViewMode,
 } from './components/BoatDiscoveryView';
 import { BookingModal } from './components/BookingModal';
+import { ContactPageView } from './components/ContactPageView';
 import { Footer } from './components/Footer';
+import { HomePageView } from './components/HomePageView';
 import { InfoModals } from './components/InfoModals';
-import { ActiveModalType, Navbar } from './components/Navbar';
+import { ActiveModalType, Navbar, PageView } from './components/Navbar';
 import {
   BoatListing,
   DestinationName,
@@ -45,7 +48,7 @@ const DEFAULT_FILTERS: FilterState = {
 };
 
 function parseInitialUrlState(): {
-  view: 'discovery' | 'details';
+  view: PageView;
   boat: BoatListing;
   dest: 'all' | DestinationName;
   needsExtra: boolean;
@@ -53,6 +56,7 @@ function parseInitialUrlState(): {
   const params = new URLSearchParams(window.location.search);
   const boatParam = params.get('boat');
   const destParam = params.get('dest') as DestinationName | null;
+  const pageParam = params.get('page');
 
   const matchedBoat = boatParam
     ? ALL_KNOWN_BOATS.find((b) => b.id === boatParam)
@@ -63,8 +67,19 @@ function parseInitialUrlState(): {
   const validDest =
     destParam && VALID_DESTINATIONS.includes(destParam) ? destParam : 'all';
 
+  let view: PageView = 'home';
+  if (matchedBoat) {
+    view = 'details';
+  } else if (pageParam === 'explore' || validDest !== 'all') {
+    view = 'discovery';
+  } else if (pageParam === 'about') {
+    view = 'about';
+  } else if (pageParam === 'contact') {
+    view = 'contact';
+  }
+
   return {
-    view: matchedBoat ? 'details' : 'discovery',
+    view,
     boat: matchedBoat ?? INITIAL_BOATS[0],
     dest: validDest,
     needsExtra: isExtraBoat,
@@ -74,7 +89,7 @@ function parseInitialUrlState(): {
 export default function App() {
   const initialUrl = useMemo(() => parseInitialUrlState(), []);
 
-  const [currentView, setCurrentView] = useState<'discovery' | 'details'>(initialUrl.view);
+  const [currentView, setCurrentView] = useState<PageView>(initialUrl.view);
   const [selectedBoat, setSelectedBoat] = useState<BoatListing>(initialUrl.boat);
   const [filters, setFilters] = useState<FilterState>({
     ...DEFAULT_FILTERS,
@@ -129,12 +144,20 @@ export default function App() {
 
   // Browser Back/Forward URL synchronization
   const pushUrlState = useCallback(
-    (view: 'discovery' | 'details', boatId?: string, dest?: 'all' | DestinationName) => {
+    (view: PageView, boatId?: string, dest?: 'all' | DestinationName) => {
       const params = new URLSearchParams();
       if (view === 'details' && boatId) {
         params.set('boat', boatId);
-      } else if (dest && dest !== 'all') {
-        params.set('dest', dest);
+      } else if (view === 'discovery') {
+        if (dest && dest !== 'all') {
+          params.set('dest', dest);
+        } else {
+          params.set('page', 'explore');
+        }
+      } else if (view === 'about') {
+        params.set('page', 'about');
+      } else if (view === 'contact') {
+        params.set('page', 'contact');
       }
       const queryStr = params.toString();
       const nextUrl = queryStr ? `?${queryStr}` : window.location.pathname;
@@ -210,9 +233,43 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const handleGoHome = () => {
+    setCurrentView('home');
+    pushUrlState('home');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const handleGoDiscovery = () => {
     setCurrentView('discovery');
     pushUrlState('discovery', undefined, filters.destination);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleGoAbout = () => {
+    setCurrentView('about');
+    pushUrlState('about');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleGoContact = () => {
+    setCurrentView('contact');
+    pushUrlState('contact');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleHomeSearchExplore = (params: {
+    keyword: string;
+    destination: 'all' | DestinationName;
+    tripDate: string;
+  }) => {
+    setFilters((prev) => ({
+      ...prev,
+      keyword: params.keyword,
+      destination: params.destination,
+      tripDate: params.tripDate,
+    }));
+    setCurrentView('discovery');
+    pushUrlState('discovery', undefined, params.destination);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -245,10 +302,6 @@ export default function App() {
     await toggleFavoriteBoat(user.uid, boat.id, boat.title, isFav);
   };
 
-  const handleScrollToFooter = () => {
-    document.getElementById('footer-contact')?.scrollIntoView({ behavior: 'smooth' });
-  };
-
   return (
     <div className="min-h-screen flex flex-col bg-light-surface text-light-on-surface font-body">
       {quotaExceeded && (
@@ -270,16 +323,32 @@ export default function App() {
 
       <Navbar
         currentView={currentView}
+        onGoHome={handleGoHome}
         onGoDiscovery={handleGoDiscovery}
+        onGoAbout={handleGoAbout}
+        onGoContact={handleGoContact}
         onOpenModal={setActiveModal}
-        onScrollToFooter={handleScrollToFooter}
         user={user}
         onSignOut={() => void signOutUser()}
         bookingCount={bookings.length}
         favoriteCount={favoriteIds.length}
       />
 
-      {currentView === 'discovery' ? (
+      {currentView === 'home' && (
+        <HomePageView
+          favoriteIds={favoriteIds}
+          onToggleFavorite={handleToggleFavorite}
+          onSelectBoat={handleOpenBoatDetails}
+          onSearchExplore={handleHomeSearchExplore}
+          onSelectDestination={handleSelectDestination}
+          onGoExplore={handleGoDiscovery}
+          onGoAbout={handleGoAbout}
+          onGoContact={handleGoContact}
+          onOpenModal={setActiveModal}
+        />
+      )}
+
+      {currentView === 'discovery' && (
         <BoatDiscoveryView
           boats={filteredAndSortedBoats}
           filters={filters}
@@ -294,8 +363,11 @@ export default function App() {
           onSelectBoat={handleOpenBoatDetails}
           favoriteIds={favoriteIds}
           onToggleFavorite={handleToggleFavorite}
+          onGoHome={handleGoHome}
         />
-      ) : (
+      )}
+
+      {currentView === 'details' && (
         <BoatDetailsView
           boat={selectedBoat}
           initialDate={filters.tripDate}
@@ -306,10 +378,30 @@ export default function App() {
         />
       )}
 
+      {currentView === 'about' && (
+        <AboutPageView
+          onGoHome={handleGoHome}
+          onGoExplore={handleGoDiscovery}
+          onGoContact={handleGoContact}
+          onOpenModal={setActiveModal}
+        />
+      )}
+
+      {currentView === 'contact' && (
+        <ContactPageView
+          onGoHome={handleGoHome}
+          onGoExplore={handleGoDiscovery}
+          onSelectDestination={handleSelectDestination}
+        />
+      )}
+
       <Footer
         variant={currentView}
         onSelectDestination={handleSelectDestination}
+        onGoHome={handleGoHome}
         onGoDiscovery={handleGoDiscovery}
+        onGoAbout={handleGoAbout}
+        onGoContact={handleGoContact}
         onOpenModal={setActiveModal}
       />
 

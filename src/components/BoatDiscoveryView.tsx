@@ -7,7 +7,6 @@ import {
   ExperienceCategory,
 } from '../data/boats';
 import { BoatImage } from './BoatImage';
-import { CoastHeroSection } from './CoastHeroSection';
 import { CoastalPierMap } from './CoastalPierMap';
 
 export type SortMode = 'recommended' | 'price-asc' | 'price-desc' | 'rating';
@@ -39,6 +38,7 @@ interface BoatDiscoveryViewProps {
   onSelectBoat: (boat: BoatListing) => void;
   favoriteIds: string[];
   onToggleFavorite: (boat: BoatListing) => void;
+  onGoHome: () => void;
 }
 
 const BOAT_TYPE_OPTIONS: { value: BoatCategory; label: string }[] = [
@@ -69,6 +69,7 @@ export function BoatDiscoveryView({
   onSelectBoat,
   favoriteIds,
   onToggleFavorite,
+  onGoHome,
 }: BoatDiscoveryViewProps) {
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
 
@@ -244,21 +245,37 @@ export function BoatDiscoveryView({
 
   return (
     <main className="flex-1 bg-light-surface">
-      {/* Hero Showcase & Search */}
-      <CoastHeroSection
-        onResetFilters={onResetFilters}
-        onQuickDestination={(dest) => {
-          onFiltersChange({ ...filters, destination: dest });
-          document
-            .getElementById('boats-grid')
-            ?.scrollIntoView({ behavior: 'smooth' });
-        }}
-      >
-        <form
-          id="boat-search-form"
-          onSubmit={handleSearchSubmit}
-          className="bg-light-surface/95 backdrop-blur-sm rounded-lg p-4 shadow-md grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end"
-        >
+      {/* Page Header & Search */}
+      <section className="border-b border-light-outline-variant py-8 bg-light-surface">
+        <div className="max-w-7xl mx-auto px-4 lg:px-6 flex flex-col gap-5">
+          <div>
+            <nav
+              aria-label="Breadcrumb"
+              className="flex items-center gap-2 text-body-sm text-light-on-surface-variant mb-2"
+            >
+              <button
+                type="button"
+                onClick={onGoHome}
+                className="hover:text-light-primary cursor-pointer"
+              >
+                Home
+              </button>
+              <span aria-hidden="true">/</span>
+              <span className="text-light-on-surface">Explore Boats</span>
+            </nav>
+            <h1 className="font-headline text-display-md-mobile lg:text-display-md text-light-on-surface text-balance">
+              Coastal Boat Bookings
+            </h1>
+            <p className="text-body-lg text-light-on-surface-variant mt-1">
+              Compare traditional dhows, private motorboats, snorkelling vessels, and deep-sea fishing charters across Kenya&apos;s coast.
+            </p>
+          </div>
+
+          <form
+            id="boat-search-form"
+            onSubmit={handleSearchSubmit}
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end"
+          >
             <div className="lg:col-span-4">
               <label
                 htmlFor="boat-keyword"
@@ -331,8 +348,9 @@ export function BoatDiscoveryView({
                 <span>Search</span>
               </button>
             </div>
-        </form>
-      </CoastHeroSection>
+          </form>
+        </div>
+      </section>
 
       {/* Main Marketplace Grid */}
       <section className="py-8 lg:py-10 bg-light-surface">

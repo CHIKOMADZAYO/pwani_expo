@@ -1,18 +1,24 @@
 import { FormEvent, useState } from 'react';
 import { DestinationName, HERO_BACKDROP_IMAGE } from '../data/boats';
-import { ActiveModalType } from './Navbar';
+import { ActiveModalType, PageView } from './Navbar';
 
 interface FooterProps {
-  variant: 'discovery' | 'details';
+  variant: PageView;
   onSelectDestination: (dest: DestinationName) => void;
+  onGoHome: () => void;
   onGoDiscovery: () => void;
+  onGoAbout: () => void;
+  onGoContact: () => void;
   onOpenModal: (modal: ActiveModalType) => void;
 }
 
 export function Footer({
   variant,
   onSelectDestination,
+  onGoHome,
   onGoDiscovery,
+  onGoAbout,
+  onGoContact,
   onOpenModal,
 }: FooterProps) {
   const [email, setEmail] = useState('');
@@ -34,7 +40,7 @@ export function Footer({
     return (
       <footer id="footer-contact" className="bg-deep-navy text-light-on-primary pt-12 pb-8">
         <div className="max-w-7xl mx-auto px-4 lg:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-body-sm text-light-on-primary/80">
-          <span>© 2026 PwaniGo Coastal Marketplace. All rights reserved.</span>
+          <span>© 2026 Pwani Eco Coastal Marketplace. All rights reserved.</span>
           <span>Kenyan Coast Boat &amp; Tour Guide Bookings</span>
         </div>
       </footer>
@@ -109,7 +115,7 @@ export function Footer({
             <div className="flex flex-col gap-4">
               <button
                 type="button"
-                onClick={onGoDiscovery}
+                onClick={onGoHome}
                 className="inline-flex items-center gap-2.5 self-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-turquoise rounded-md cursor-pointer"
               >
                 <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
@@ -124,7 +130,7 @@ export function Footer({
                   />
                 </svg>
                 <span className="font-headline text-headline-sm text-light-on-primary tracking-tight">
-                  PwaniExplore
+                  Pwani Eco
                 </span>
               </button>
               <p className="text-body-md text-light-on-primary/75 max-w-xs">
@@ -216,6 +222,15 @@ export function Footer({
                 <li>
                   <button
                     type="button"
+                    onClick={onGoHome}
+                    className="hover:text-turquoise transition-colors cursor-pointer"
+                  >
+                    Home
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
                     onClick={onGoDiscovery}
                     className="hover:text-turquoise transition-colors cursor-pointer"
                   >
@@ -234,15 +249,6 @@ export function Footer({
                 <li>
                   <button
                     type="button"
-                    onClick={onGoDiscovery}
-                    className="hover:text-turquoise transition-colors cursor-pointer"
-                  >
-                    Tour Experiences
-                  </button>
-                </li>
-                <li>
-                  <button
-                    type="button"
                     onClick={() => onOpenModal('destinations')}
                     className="hover:text-turquoise transition-colors cursor-pointer"
                   >
@@ -252,10 +258,10 @@ export function Footer({
                 <li>
                   <button
                     type="button"
-                    onClick={() => onOpenModal('about')}
+                    onClick={onGoAbout}
                     className="hover:text-turquoise transition-colors cursor-pointer"
                   >
-                    How It Works
+                    About Us
                   </button>
                 </li>
               </ul>
@@ -335,9 +341,13 @@ export function Footer({
                   </button>
                 </li>
                 <li>
-                  <a href="#footer-contact" className="hover:text-turquoise transition-colors">
+                  <button
+                    type="button"
+                    onClick={onGoContact}
+                    className="hover:text-turquoise transition-colors cursor-pointer"
+                  >
                     Contact Us
-                  </a>
+                  </button>
                 </li>
               </ul>
             </div>
@@ -406,7 +416,7 @@ export function Footer({
 
           {/* Bottom Footer Bar */}
           <div className="pt-6 border-t border-light-on-primary/15 flex flex-col sm:flex-row items-center justify-between gap-4 text-body-sm text-light-on-primary/75">
-            <span>© 2026 PwaniExplore. All rights reserved.</span>
+            <span>© 2026 Pwani Eco. All rights reserved.</span>
             <div className="flex flex-wrap items-center justify-center gap-6">
               <button
                 type="button"
