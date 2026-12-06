@@ -1,0 +1,6 @@
+{
+  "name": "PwaniGo",
+  "description": "Coastal boat bookings and local tour guide marketplace across Kenya's coast — traditional dhows, private motorboats, snorkelling vessels, and deep-sea fishing charters.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

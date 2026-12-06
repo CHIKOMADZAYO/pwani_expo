@@ -1,0 +1,165 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'email', 'createdAt'])
+        && data.uid is string && data.uid == userId && isValidId(data.uid)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && data.createdAt is timestamp;
+    }
+
+    function isValidFavorite(data, userId, boatId) {
+      return data.keys().hasAll(['userId', 'boatId', 'boatTitle', 'createdAt'])
+        && data.keys().hasOnly(['userId', 'boatId', 'boatTitle', 'createdAt'])
+        && data.userId is string && data.userId == userId && isValidId(data.userId)
+        && data.boatId is string && data.boatId == boatId && data.boatId.size() <= 80 && isValidId(data.boatId)
+        && data.boatTitle is string && data.boatTitle.size() >= 1 && data.boatTitle.size() <= 140
+        && data.createdAt is timestamp;
+    }
+
+    function isValidBooking(data) {
+      return data.keys().hasAll([
+          'reference', 'userId', 'boatId', 'boatTitle', 'location', 'date',
+          'departureTime', 'guests', 'totalPrice', 'depositAmount',
+          'paymentMethod', 'paymentStatus', 'guestName', 'guestPhone',
+          'guestEmail', 'operatorName', 'status', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'reference', 'userId', 'boatId', 'boatTitle', 'location', 'date',
+          'departureTime', 'guests', 'totalPrice', 'depositAmount',
+          'paymentMethod', 'paymentStatus', 'mpesaCode', 'guestName', 'guestPhone',
+          'guestEmail', 'notes', 'captainMessage', 'operatorName', 'status', 'createdAt'
+        ])
+        && data.reference is string && data.reference.size() >= 5 && data.reference.size() <= 24 && data.reference.matches('^PG-[0-9]{6}$')
+        && data.userId is string && data.userId == request.auth.uid && isValidId(data.userId)
+        && data.boatId is string && data.boatId.size() >= 1 && data.boatId.size() <= 80 && isValidId(data.boatId)
+        && data.boatTitle is string && data.boatTitle.size() >= 1 && data.boatTitle.size() <= 140
+        && data.location is string && data.location.size() >= 1 && data.location.size() <= 80
+        && data.date is string && data.date.size() == 10 && data.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && data.departureTime is string && data.departureTime.size() >= 1 && data.departureTime.size() <= 80
+        && data.guests is number && data.guests >= 1 && data.guests <= 30
+        && data.totalPrice is number && data.totalPrice >= 0 && data.totalPrice <= 1000000
+        && data.depositAmount is number && data.depositAmount >= 0 && data.depositAmount <= data.totalPrice
+        && data.paymentMethod in ['mpesa_deposit', 'pay_at_pier']
+        && data.paymentStatus in ['deposit_confirmed', 'pending_pier_payment']
+        && (!data.keys().hasAny(['mpesaCode']) || (data.mpesaCode is string && data.mpesaCode.size() <= 24))
+        && data.guestName is string && data.guestName.size() >= 1 && data.guestName.size() <= 100
+        && data.guestPhone is string && data.guestPhone.size() >= 6 && data.guestPhone.size() <= 30
+        && data.guestEmail is string && data.guestEmail.size() >= 3 && data.guestEmail.size() <= 160
+        && (!data.keys().hasAny(['notes']) || (data.notes is string && data.notes.size() <= 400))
+        && (!data.keys().hasAny(['captainMessage']) || (data.captainMessage is string && data.captainMessage.size() <= 400))
+        && data.operatorName is string && data.operatorName.size() >= 1 && data.operatorName.size() <= 120
+        && data.status in ['requested', 'confirmed', 'cancelled']
+        && data.createdAt is timestamp;
+    }
+
+    function isValidProviderApplication(data) {
+      return data.keys().hasAll(['userId', 'businessName', 'location', 'contactInfo', 'status', 'createdAt'])
+        && data.keys().hasOnly(['userId', 'businessName', 'location', 'contactInfo', 'status', 'createdAt'])
+        && data.userId is string && data.userId == request.auth.uid && isValidId(data.userId)
+        && data.businessName is string && data.businessName.size() >= 1 && data.businessName.size() <= 120
+        && data.location in ['Diani', 'Mombasa', 'Watamu', 'Kilifi', 'Lamu']
+        && data.contactInfo is string && data.contactInfo.size() >= 3 && data.contactInfo.size() <= 120
+        && data.status in ['submitted', 'under_review']
+        && data.createdAt is timestamp;
+    }
+
+    function isValidGuideInquiry(data) {
+      return data.keys().hasAll(['userId', 'guideId', 'guideName', 'destination', 'status', 'createdAt'])
+        && data.keys().hasOnly(['userId', 'guideId', 'guideName', 'destination', 'status', 'createdAt'])
+        && data.userId is string && data.userId == request.auth.uid && isValidId(data.userId)
+        && data.guideId is string && data.guideId.size() >= 1 && data.guideId.size() <= 80 && isValidId(data.guideId)
+        && data.guideName is string && data.guideName.size() >= 1 && data.guideName.size() <= 100
+        && data.destination in ['Diani', 'Mombasa', 'Watamu', 'Kilifi', 'Lamu']
+        && data.status == 'sent'
+        && data.createdAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow create: if isValidId(userId) && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(userId) && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email']);
+
+      match /favorites/{boatId} {
+        allow get: if isValidId(userId) && isValidId(boatId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && existing().userId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(boatId) && isOwner(userId)
+          && isValidFavorite(incoming(), userId, boatId)
+          && incoming().createdAt == request.time;
+        allow delete: if isValidId(userId) && isValidId(boatId) && isOwner(userId);
+      }
+    }
+
+    match /bookings/{bookingId} {
+      allow get: if isValidId(bookingId) && isSignedIn() && existing().userId == request.auth.uid;
+      allow list: if isSignedIn() && existing().userId == request.auth.uid;
+      allow create: if isValidId(bookingId) && isSignedIn()
+        && isValidBooking(incoming())
+        && incoming().createdAt == request.time
+        && incoming().status in ['requested', 'confirmed'];
+      allow update: if isValidId(bookingId) && isSignedIn()
+        && existing().userId == request.auth.uid
+        && existing().status != 'cancelled'
+        && isValidBooking(incoming())
+        && incoming().userId == existing().userId
+        && incoming().reference == existing().reference
+        && incoming().createdAt == existing().createdAt
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['captainMessage']) ||
+          (incoming().status == 'cancelled' && incoming().diff(existing()).affectedKeys().hasOnly(['status']))
+        );
+      allow delete: if isValidId(bookingId) && isSignedIn() && existing().userId == request.auth.uid;
+    }
+
+    match /providerApplications/{applicationId} {
+      allow get: if isValidId(applicationId) && isSignedIn() && existing().userId == request.auth.uid;
+      allow list: if isSignedIn() && existing().userId == request.auth.uid;
+      allow create: if isValidId(applicationId) && isSignedIn()
+        && isValidProviderApplication(incoming())
+        && incoming().createdAt == request.time
+        && incoming().status == 'submitted';
+    }
+
+    match /guideInquiries/{inquiryId} {
+      allow get: if isValidId(inquiryId) && isSignedIn() && existing().userId == request.auth.uid;
+      allow list: if isSignedIn() && existing().userId == request.auth.uid;
+      allow create: if isValidId(inquiryId) && isSignedIn()
+        && isValidGuideInquiry(incoming())
+        && incoming().createdAt == request.time;
+    }
+  }
+}

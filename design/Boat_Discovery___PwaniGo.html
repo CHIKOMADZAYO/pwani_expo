@@ -1,0 +1,811 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Explore Boats — PwaniGo</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="773b6c0b86b42ec9===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'ocean-blue': '#073B50',
+        'deep-navy': '#062F42',
+        'turquoise': '#00A6A6',
+        'on-turquoise': '#002020',
+        'light-turquoise': '#E7F5F5',
+        'sand': '#F5EFE4',
+        'charcoal': '#25313B',
+        'soft-grey': '#F4F6F7',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#C2410C',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFEDD5',
+        'on-warning-container': '#7C2D12',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#410002',
+        'light-primary': '#1D4ED8',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#DBEAFE',
+        'light-on-primary-container': '#1E3A8A',
+        'light-secondary': '#1D4ED8',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#EFF6FF',
+        'light-on-secondary-container': '#1E3A8A',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#25313B',
+        'light-surface-container-low': '#FFFFFF',
+        'light-surface-container': '#FFFFFF',
+        'light-surface-container-high': '#F4F6F7',
+        'light-on-surface-variant': '#54606B',
+        'light-outline': '#86929E',
+        'light-outline-variant': '#DDE3E9',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Fira Sans"', 'sans-serif'],
+        'headline': ['"Fira Sans"', 'sans-serif'],
+        'title': ['"Fira Sans"', 'sans-serif'],
+        'body': ['"Fira Sans"', 'sans-serif'],
+        'label': ['"Fira Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['52px', { lineHeight: '60px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['34px', { lineHeight: '42px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+
+  <div class="min-h-screen flex flex-col">
+
+    <!-- Navigation Bar -->
+    <header class="sticky top-0 z-40 bg-light-surface border-b border-light-outline-variant">
+      <div class="max-w-7xl mx-auto px-4 lg:px-6 h-16 flex items-center justify-between gap-4">
+        <a href="../homepage/Homepage.html" class="flex items-center gap-2.5 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-secondary rounded-md">
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <rect width="32" height="32" rx="8" fill="#1D4ED8"></rect>
+            <path d="M16 6L23 20H16V6Z" fill="#FFFFFF"></path>
+            <path d="M15 9L9 20H15V9Z" fill="#DBEAFE"></path>
+            <path d="M6 22.5C8.5 24 11.5 24 14 22.5C16.5 21 19.5 21 22 22.5C23.5 23.4 25 23.6 26 23.3" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"></path>
+          </svg>
+          <span class="font-headline text-headline-sm text-light-primary tracking-tight" data-design-text-token="headline-sm">PwaniGo</span>
+        </a>
+
+        <nav aria-label="Primary navigation" class="hidden lg:flex items-center gap-5">
+          <a href="../homepage/Homepage.html" class="text-label-lg text-light-on-surface-variant whitespace-nowrap hover:text-light-primary transition-colors duration-state-change" data-design-text-token="label-lg">Home</a>
+          <a href="../boat-discovery/BoatDiscovery.html" class="text-label-lg text-light-primary whitespace-nowrap hover:text-light-secondary transition-colors duration-state-change" data-design-text-token="label-lg">Explore Boats</a>
+          <a href="../guide-discovery/GuideDiscovery.html" class="text-label-lg text-light-on-surface-variant whitespace-nowrap hover:text-light-primary transition-colors duration-state-change" data-design-text-token="label-lg">Find a Guide</a>
+          <a href="../homepage/Homepage.html#destinations" class="text-label-lg text-light-on-surface-variant whitespace-nowrap hover:text-light-primary transition-colors duration-state-change" data-design-text-token="label-lg">Destinations</a>
+          <a href="../homepage/Homepage.html#how-it-works" class="text-label-lg text-light-on-surface-variant whitespace-nowrap hover:text-light-primary transition-colors duration-state-change" data-design-text-token="label-lg">About Us</a>
+          <a href="#footer-contact" class="text-label-lg text-light-on-surface-variant whitespace-nowrap hover:text-light-primary transition-colors duration-state-change" data-design-text-token="label-lg">Contact</a>
+          <a href="../homepage/Homepage.html#become-provider" class="text-label-lg text-light-secondary whitespace-nowrap hover:text-light-primary transition-colors duration-state-change" data-design-text-token="label-lg">Become a Provider</a>
+        </nav>
+
+        <div class="hidden lg:flex items-center gap-2.5 shrink-0">
+          <a href="../booking-flow/BookingFlow.html" class="px-4 py-2 rounded-md text-label-lg text-light-primary hover:bg-light-secondary-container transition-colors duration-state-change" data-design-text-token="label-lg">
+            Login
+          </a>
+          <a href="../booking-flow/BookingFlow.html" class="px-4 py-2 rounded-md bg-light-primary text-light-on-primary hover:bg-light-on-primary-container text-label-lg transition-colors duration-state-change" data-design-text-token="label-lg">
+            Sign Up
+          </a>
+        </div>
+
+        <button id="mobile-menu-btn" type="button" aria-label="Open menu" aria-expanded="false" class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-md border border-light-outline-variant text-light-on-surface">
+          <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+        </button>
+      </div>
+      <div id="mobile-menu" class="hidden lg:hidden border-t border-light-outline-variant bg-light-surface px-4 py-4">
+        <nav aria-label="Mobile navigation" class="flex flex-col gap-3">
+          <a href="../homepage/Homepage.html" class="py-1.5 text-label-lg text-light-on-surface-variant" data-design-text-token="label-lg">Home</a>
+          <a href="../boat-discovery/BoatDiscovery.html" class="py-1.5 text-label-lg text-light-primary" data-design-text-token="label-lg">Explore Boats</a>
+          <a href="../guide-discovery/GuideDiscovery.html" class="py-1.5 text-label-lg text-light-on-surface-variant" data-design-text-token="label-lg">Find a Guide</a>
+          <a href="../homepage/Homepage.html#destinations" class="py-1.5 text-label-lg text-light-on-surface-variant" data-design-text-token="label-lg">Destinations</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="flex-1 bg-light-surface">
+      <!-- Page Header & Search -->
+      <section class="border-b border-light-outline-variant py-8 bg-light-surface">
+        <div class="max-w-7xl mx-auto px-4 lg:px-6 flex flex-col gap-5">
+          <div>
+            <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-body-sm text-light-on-surface-variant mb-2">
+              <a href="../homepage/Homepage.html" class="hover:text-light-primary">Home</a>
+              <span aria-hidden="true">/</span>
+              <span class="text-light-on-surface">Explore Boats</span>
+            </nav>
+            <h1 class="font-headline text-display-md-mobile lg:text-display-md text-light-on-surface" data-design-text-token="display-md">
+              Coastal Boat Bookings
+            </h1>
+            <p class="text-body-lg text-light-on-surface-variant mt-1" data-design-text-token="body-lg">
+              Compare traditional dhows, private motorboats, snorkelling vessels, and deep-sea fishing charters across Kenya&#39;s coast.
+            </p>
+          </div>
+
+          <form id="boat-search-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
+            <div class="lg:col-span-4">
+              <label for="boat-keyword" class="block text-label-md text-light-on-surface mb-1" data-design-text-token="label-md">Search boat or trip</label>
+              <input id="boat-keyword" type="search" placeholder="e.g. Dhow, Wasini, Sunset..." class="w-full rounded-md border-light-outline-variant bg-light-surface text-body-md text-light-on-surface focus:border-light-primary focus:ring-light-primary-container">
+            </div>
+            <div class="lg:col-span-3">
+              <label for="boat-dest" class="block text-label-md text-light-on-surface mb-1" data-design-text-token="label-md">Destination</label>
+              <select id="boat-dest" class="w-full rounded-md border-light-outline-variant bg-light-surface text-body-md text-light-on-surface focus:border-light-primary focus:ring-light-primary-container">
+                <option value="all">All Destinations</option>
+                <option value="Diani">Diani Beach</option>
+                <option value="Mombasa">Mombasa</option>
+                <option value="Watamu">Watamu</option>
+                <option value="Kilifi">Kilifi</option>
+                <option value="Lamu">Lamu</option>
+              </select>
+            </div>
+            <div class="lg:col-span-3">
+              <label for="boat-date" class="block text-label-md text-light-on-surface mb-1" data-design-text-token="label-md">Trip date</label>
+              <input id="boat-date" type="date" value="2026-12-18" class="w-full rounded-md border-light-outline-variant bg-light-surface text-body-md text-light-on-surface focus:border-light-primary focus:ring-light-primary-container">
+            </div>
+            <div class="lg:col-span-2">
+              <button type="submit" class="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-md bg-light-primary text-light-on-primary hover:bg-light-on-primary-container text-label-lg transition-colors" data-design-text-token="label-lg">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">search</span>
+                <span>Search</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- Main Marketplace Grid -->
+      <section class="py-8 lg:py-10 bg-light-surface">
+        <div class="max-w-7xl mx-auto px-4 lg:px-6 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+          <!-- Filter Sidebar -->
+          <aside class="lg:col-span-3 bg-light-surface rounded-lg border border-light-outline-variant p-5 flex flex-col gap-6">
+            <div class="flex items-center justify-between">
+              <h2 class="font-headline text-headline-sm text-light-on-surface" data-design-text-token="headline-sm">Filters</h2>
+              <button id="clear-filters-btn" type="button" class="text-label-md text-light-primary hover:underline" data-design-text-token="label-md">Reset all</button>
+            </div>
+
+            <div>
+              <h3 class="font-title text-title-sm text-light-on-surface mb-2.5" data-design-text-token="title-sm">Boat Type</h3>
+              <div class="flex flex-col gap-2">
+                <label class="flex items-center gap-2 text-body-md text-light-on-surface cursor-pointer">
+                  <input type="checkbox" value="Dhow" class="filter-type rounded border-light-outline-variant text-light-primary focus:ring-light-primary-container">
+                  <span>Traditional Dhow</span>
+                </label>
+                <label class="flex items-center gap-2 text-body-md text-light-on-surface cursor-pointer">
+                  <input type="checkbox" value="Motorboat" class="filter-type rounded border-light-outline-variant text-light-primary focus:ring-light-primary-container">
+                  <span>Private Motorboat</span>
+                </label>
+                <label class="flex items-center gap-2 text-body-md text-light-on-surface cursor-pointer">
+                  <input type="checkbox" value="Glass-Bottom" class="filter-type rounded border-light-outline-variant text-light-primary focus:ring-light-primary-container">
+                  <span>Glass-Bottom Boat</span>
+                </label>
+                <label class="flex items-center gap-2 text-body-md text-light-on-surface cursor-pointer">
+                  <input type="checkbox" value="Fishing" class="filter-type rounded border-light-outline-variant text-light-primary focus:ring-light-primary-container">
+                  <span>Sport Fishing Vessel</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="pt-4 border-t border-light-outline-variant">
+              <h3 class="font-title text-title-sm text-light-on-surface mb-2.5" data-design-text-token="title-sm">Experience Type</h3>
+              <div class="flex flex-col gap-2">
+                <label class="flex items-center gap-2 text-body-md text-light-on-surface cursor-pointer">
+                  <input type="checkbox" value="Sunset Cruise" class="filter-exp rounded border-light-outline-variant text-light-primary focus:ring-light-primary-container">
+                  <span>Sunset Cruise</span>
+                </label>
+                <label class="flex items-center gap-2 text-body-md text-light-on-surface cursor-pointer">
+                  <input type="checkbox" value="Snorkelling" class="filter-exp rounded border-light-outline-variant text-light-primary focus:ring-light-primary-container">
+                  <span>Snorkelling &amp; Reef</span>
+                </label>
+                <label class="flex items-center gap-2 text-body-md text-light-on-surface cursor-pointer">
+                  <input type="checkbox" value="Private Trip" class="filter-exp rounded border-light-outline-variant text-light-primary focus:ring-light-primary-container">
+                  <span>Private Charter</span>
+                </label>
+                <label class="flex items-center gap-2 text-body-md text-light-on-surface cursor-pointer">
+                  <input type="checkbox" value="Fishing" class="filter-exp rounded border-light-outline-variant text-light-primary focus:ring-light-primary-container">
+                  <span>Deep Sea Fishing</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="pt-4 border-t border-light-outline-variant">
+              <div class="flex items-center justify-between mb-2">
+                <h3 class="font-title text-title-sm text-light-on-surface" data-design-text-token="title-sm">Max Price (KES)</h3>
+                <span id="price-val" class="font-mono text-mono-md text-light-primary tabular-nums">KES 30,000</span>
+              </div>
+              <input id="price-range" type="range" min="3000" max="30000" step="500" value="30000" class="w-full accent-light-primary">
+            </div>
+
+            <div class="pt-4 border-t border-light-outline-variant">
+              <label for="filter-capacity" class="block font-title text-title-sm text-light-on-surface mb-2" data-design-text-token="title-sm">Passenger Capacity</label>
+              <select id="filter-capacity" class="w-full rounded-md border-light-outline-variant bg-light-surface text-body-md text-light-on-surface focus:border-light-primary">
+                <option value="0">Any group size</option>
+                <option value="6">Up to 6 guests</option>
+                <option value="12">Up to 12 guests</option>
+                <option value="16">16+ group boats</option>
+              </select>
+            </div>
+
+            <div class="pt-4 border-t border-light-outline-variant">
+              <label for="filter-duration" class="block font-title text-title-sm text-light-on-surface mb-2" data-design-text-token="title-sm">Duration</label>
+              <select id="filter-duration" class="w-full rounded-md border-light-outline-variant bg-light-surface text-body-md text-light-on-surface focus:border-light-primary">
+                <option value="all">Any duration</option>
+                <option value="half">Half day (2–4 hrs)</option>
+                <option value="full">Full day (6–8 hrs)</option>
+              </select>
+            </div>
+          </aside>
+
+          <!-- Listings Column -->
+          <div class="lg:col-span-9 flex flex-col gap-6">
+            <!-- Toolbar -->
+            <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-light-outline-variant">
+              <p id="results-count" class="text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
+                Showing 6 verified boat experiences
+              </p>
+
+              <div class="flex items-center gap-3">
+                <select id="sort-select" aria-label="Sort boat listings" class="rounded-md border-light-outline-variant bg-light-surface text-body-md text-light-on-surface focus:border-light-primary">
+                  <option value="recommended">Sort: Recommended</option>
+                  <option value="price-asc">Price: Low to High</option>
+                  <option value="price-desc">Price: High to Low</option>
+                  <option value="rating">Highest Rated</option>
+                </select>
+
+                <div class="inline-flex rounded-md border border-light-outline-variant overflow-hidden">
+                  <button id="view-grid-btn" type="button" aria-label="Grid view" class="px-3 py-2 bg-light-primary text-light-on-primary">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">grid_view</span>
+                  </button>
+                  <button id="view-list-btn" type="button" aria-label="List view" class="px-3 py-2 bg-light-surface text-light-on-surface-variant hover:text-light-primary">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">view_list</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Boat Cards Grid -->
+            <div id="boats-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 items-stretch">
+              <!-- Card 1 -->
+              <article data-dest="Diani" data-type="Dhow" data-exp="Sunset Cruise" data-price="4500" data-cap="16" data-dur="half" data-rating="4.9" class="boat-item bg-light-surface rounded-lg border border-light-outline-variant overflow-hidden shadow-sm hover:shadow-md transition-shadow flex flex-col h-full">
+                <div class="relative aspect-[4/3] overflow-hidden">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrAe3OuHAOOSs-741UHJCasL9VYLPGI6Nm60OuObHm5ucL89It8aMgGPTHWBqxaZETrE9lLPzSsRhos--HjySweC66bwmuRlq9Xks6mL9cMJepl3CTblOu88flwj-U3YL8QoFI1oGY7dRks6pGd8z5cnRtFePQvzesjaiKNtLefrIB8dM4wyYDWJ-BGz5FrVJSQDgo9ZgtPFiA6mUjSEOrCjK6pLmil2V-2CEXtCf_PCQOlLiCSepyLmgT8" alt="Bahari Breeze Dhow Sunset Cruise" class="w-full h-full object-cover" data-stitch-original-src="8bd64603e9c9e833===../../images/boat_sunset_dhow.jpg">
+                  <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-light-surface text-light-primary text-label-sm" data-design-text-token="label-sm">Traditional Dhow</span>
+                </div>
+                <div class="p-4 flex flex-col flex-1 justify-between gap-3">
+                  <div>
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                      <span class="text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Diani Beach · 3.5 hrs</span>
+                      <span class="inline-flex items-center gap-1 text-label-md text-light-on-surface tabular-nums" data-design-text-token="label-md">
+                        <span class="material-symbols-outlined text-warning text-title-sm" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                        4.9 (128)
+                      </span>
+                    </div>
+                    <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Bahari Dhow Sunset Cruise</h3>
+                    <p class="text-body-sm text-light-on-surface-variant mt-1" data-design-text-token="body-sm">Up to 16 guests · Sunset Cruise</p>
+                  </div>
+                  <div class="pt-3 border-t border-light-outline-variant flex items-center justify-between gap-2">
+                    <div>
+                      <span class="text-body-sm text-light-on-surface-variant block" data-design-text-token="body-sm">From</span>
+                      <span class="font-title text-title-md text-light-primary tabular-nums" data-design-text-token="title-md">KES 4,500</span>
+                    </div>
+                    <a href="../boat-details/BoatDetails.html" class="px-4 py-2 rounded-md bg-light-primary text-light-on-primary hover:bg-light-on-primary-container text-label-md transition-colors" data-design-text-token="label-md">
+                      View Details
+                    </a>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Card 2 -->
+              <article data-dest="Watamu" data-type="Motorboat" data-exp="Private Trip" data-price="18500" data-cap="8" data-dur="half" data-rating="4.9" class="boat-item bg-light-surface rounded-lg border border-light-outline-variant overflow-hidden shadow-sm hover:shadow-md transition-shadow flex flex-col h-full">
+                <div class="relative aspect-[4/3] overflow-hidden">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrC0_xw7TD_nl9EogC1lqVpSVS3-9CGEjpUzNLXk_qxnhVMhentVvs_2xdaPdI2vZELNpakorhcm5KWN2kicMZ7Nooiy0z-AKBPVGrZ80vHq7ER99lYSqVDZgVoQV2BCq206uV_EGoGKIBLePASQcgr9VPRYxCs6opt7_Sd97HKC_k74iHkFFXZKikWw4LDvtWKgQ0661dOYtipJM3gRGFTlcZ8rBxfrAY8_UDWCq6dOYy8gErqGGf8Jyfi_ItE" alt="Watamu Blue Lagoon Private Charter" class="w-full h-full object-cover" data-stitch-original-src="ed826a45b82ceacf===../../images/boat_private_charter.jpg">
+                  <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-light-surface text-light-primary text-label-sm" data-design-text-token="label-sm">Private Motorboat</span>
+                </div>
+                <div class="p-4 flex flex-col flex-1 justify-between gap-3">
+                  <div>
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                      <span class="text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Watamu · 4 hrs</span>
+                      <span class="inline-flex items-center gap-1 text-label-md text-light-on-surface tabular-nums" data-design-text-token="label-md">
+                        <span class="material-symbols-outlined text-warning text-title-sm" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                        4.9 (94)
+                      </span>
+                    </div>
+                    <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Watamu Private Charter</h3>
+                    <p class="text-body-sm text-light-on-surface-variant mt-1" data-design-text-token="body-sm">Up to 8 guests · Private Trip</p>
+                  </div>
+                  <div class="pt-3 border-t border-light-outline-variant flex items-center justify-between gap-2">
+                    <div>
+                      <span class="text-body-sm text-light-on-surface-variant block" data-design-text-token="body-sm">From</span>
+                      <span class="font-title text-title-md text-light-primary tabular-nums" data-design-text-token="title-md">KES 18,500</span>
+                    </div>
+                    <a href="../boat-details/BoatDetails.html" class="px-4 py-2 rounded-md bg-light-primary text-light-on-primary hover:bg-light-on-primary-container text-label-md transition-colors" data-design-text-token="label-md">
+                      View Details
+                    </a>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Card 3 -->
+              <article data-dest="Diani" data-type="Dhow" data-exp="Snorkelling" data-price="6800" data-cap="20" data-dur="full" data-rating="4.8" class="boat-item bg-light-surface rounded-lg border border-light-outline-variant overflow-hidden shadow-sm hover:shadow-md transition-shadow flex flex-col h-full">
+                <div class="relative aspect-[4/3] overflow-hidden">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrDJDdJJc-FPzXP6ti4u7eCNU9bsnb8jq31Q3oBcZK14QozHHTeV6Mjqb4puBlpAVBRZIf5Exseha6pBxs2RKSx1x_d4gsxE0XJLFr1LO189NoArcsaUx94iCuPIX-jKzGcvuTEdL_ddGVuJs1c2_dR456MYfpIMZOL5h1pLGSgwHIMBTXj4ryZo1ItTJ4W68pVAEI7CYqcSjmL1PZ_MhsJO1dGpxJYf0uXuqt8-4gaOOfb-UARVY9TuUCqKXg" alt="Wasini Island Snorkelling Dhow" class="w-full h-full object-cover" data-stitch-original-src="017ed0c51b3bea36===../../images/boat_wasini_snorkel.jpg">
+                  <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-light-surface text-light-primary text-label-sm" data-design-text-token="label-sm">Excursion Dhow</span>
+                </div>
+                <div class="p-4 flex flex-col flex-1 justify-between gap-3">
+                  <div>
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                      <span class="text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Diani / Wasini · Full day</span>
+                      <span class="inline-flex items-center gap-1 text-label-md text-light-on-surface tabular-nums" data-design-text-token="label-md">
+                        <span class="material-symbols-outlined text-warning text-title-sm" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                        4.8 (215)
+                      </span>
+                    </div>
+                    <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Wasini &amp; Kisite Reef Boat</h3>
+                    <p class="text-body-sm text-light-on-surface-variant mt-1" data-design-text-token="body-sm">Up to 20 guests · Snorkelling</p>
+                  </div>
+                  <div class="pt-3 border-t border-light-outline-variant flex items-center justify-between gap-2">
+                    <div>
+                      <span class="text-body-sm text-light-on-surface-variant block" data-design-text-token="body-sm">From</span>
+                      <span class="font-title text-title-md text-light-primary tabular-nums" data-design-text-token="title-md">KES 6,800</span>
+                    </div>
+                    <a href="../boat-details/BoatDetails.html" class="px-4 py-2 rounded-md bg-light-primary text-light-on-primary hover:bg-light-on-primary-container text-label-md transition-colors" data-design-text-token="label-md">
+                      View Details
+                    </a>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Card 4 -->
+              <article data-dest="Kilifi" data-type="Fishing" data-exp="Fishing" data-price="24000" data-cap="6" data-dur="full" data-rating="4.8" class="boat-item bg-light-surface rounded-lg border border-light-outline-variant overflow-hidden shadow-sm hover:shadow-md transition-shadow flex flex-col h-full">
+                <div class="relative aspect-[4/3] overflow-hidden">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrDRZUJAH1e2d1KCvEIJ3j2J96HCm4bAw7Kcbq5WHJIn58GzCsV3OB-U4aR1H2igYeq1S9oajcm3JI1hFte7fgPmyfyhYiKtY7kXY4NZwvpbRXEVXP4Otl2P26uKoEm1BeAxzJ0geecoPgWMQoJ2ad8zwynu6hduEbMZjVOHWa8taJwDxJkUPA4lLrqObgVMYa6ffnepe3kXAjUPZXe6numuIbMNtjWVX9WCTm9qeZ7NkWvZqrW3FfCZaG6sop4ltw" alt="Kilifi Deep Sea Sport Fisher" class="w-full h-full object-cover" data-stitch-original-src="e52aa1a13dc88180===../../images/boat_deep_sea_fishing.jpg">
+                  <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-light-surface text-light-primary text-label-sm" data-design-text-token="label-sm">Sport Fishing</span>
+                </div>
+                <div class="p-4 flex flex-col flex-1 justify-between gap-3">
+                  <div>
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                      <span class="text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Kilifi · 6 hrs</span>
+                      <span class="inline-flex items-center gap-1 text-label-md text-light-on-surface tabular-nums" data-design-text-token="label-md">
+                        <span class="material-symbols-outlined text-warning text-title-sm" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                        4.8 (67)
+                      </span>
+                    </div>
+                    <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Kilifi Deep Sea Fishing Charter</h3>
+                    <p class="text-body-sm text-light-on-surface-variant mt-1" data-design-text-token="body-sm">Up to 6 guests · Fishing</p>
+                  </div>
+                  <div class="pt-3 border-t border-light-outline-variant flex items-center justify-between gap-2">
+                    <div>
+                      <span class="text-body-sm text-light-on-surface-variant block" data-design-text-token="body-sm">From</span>
+                      <span class="font-title text-title-md text-light-primary tabular-nums" data-design-text-token="title-md">KES 24,000</span>
+                    </div>
+                    <a href="../boat-details/BoatDetails.html" class="px-4 py-2 rounded-md bg-light-primary text-light-on-primary hover:bg-light-on-primary-container text-label-md transition-colors" data-design-text-token="label-md">
+                      View Details
+                    </a>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Card 5 -->
+              <article data-dest="Mombasa" data-type="Glass-Bottom" data-exp="Snorkelling" data-price="3800" data-cap="12" data-dur="half" data-rating="4.7" class="boat-item bg-light-surface rounded-lg border border-light-outline-variant overflow-hidden shadow-sm hover:shadow-md transition-shadow flex flex-col h-full">
+                <div class="relative aspect-[4/3] overflow-hidden">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrD0qNjf83MQN8eEcCBybL-SjvG1Lc_mO2WhxxEnTSb4KNVzjX92IXikbcVisSdovmU2je0y1TtD9r2u0wGVu-ZmEkWRqkpib9g8R_07uzqRisYya-ArDE9Uix3pf9EF5wvKq5kgWSi0KjA_p34jkruTtORL_VHnYZAu0qieD1bQuiIG0ual2YHXwzsZ1WrhuxW8BFPXPTp_PSYJZWaepcV4QtPqkgqnP_R6zTtXPcK6YcnYABw" alt="Mombasa Marine Park Glass-Bottom Boat" class="w-full h-full object-cover" data-stitch-original-src="d3abbb1f1ea7e996===../../images/dest_watamu.jpg">
+                  <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-light-surface text-light-primary text-label-sm" data-design-text-token="label-sm">Glass-Bottom</span>
+                </div>
+                <div class="p-4 flex flex-col flex-1 justify-between gap-3">
+                  <div>
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                      <span class="text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Mombasa · 2.5 hrs</span>
+                      <span class="inline-flex items-center gap-1 text-label-md text-light-on-surface tabular-nums" data-design-text-token="label-md">
+                        <span class="material-symbols-outlined text-warning text-title-sm" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                        4.7 (82)
+                      </span>
+                    </div>
+                    <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Mombasa Glass-Bottom Boat</h3>
+                    <p class="text-body-sm text-light-on-surface-variant mt-1" data-design-text-token="body-sm">Up to 12 guests · Coral Viewing</p>
+                  </div>
+                  <div class="pt-3 border-t border-light-outline-variant flex items-center justify-between gap-2">
+                    <div>
+                      <span class="text-body-sm text-light-on-surface-variant block" data-design-text-token="body-sm">From</span>
+                      <span class="font-title text-title-md text-light-primary tabular-nums" data-design-text-token="title-md">KES 3,800</span>
+                    </div>
+                    <a href="../boat-details/BoatDetails.html" class="px-4 py-2 rounded-md bg-light-primary text-light-on-primary hover:bg-light-on-primary-container text-label-md transition-colors" data-design-text-token="label-md">
+                      View Details
+                    </a>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Card 6 -->
+              <article data-dest="Lamu" data-type="Dhow" data-exp="Sunset Cruise" data-price="5200" data-cap="10" data-dur="half" data-rating="5.0" class="boat-item bg-light-surface rounded-lg border border-light-outline-variant overflow-hidden shadow-sm hover:shadow-md transition-shadow flex flex-col h-full">
+                <div class="relative aspect-[4/3] overflow-hidden">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrAjA4up2xKETpUAz22Ia9YDYbWjXaIWF5cEIBurDLg-o_z0l0boDQQfQLBn7LVSefuvXgsa7wbgtbx5VSNeTy8_lcCh7i-_4Z0TOnY5IhhcdvZkwC6ntqtZtcNNk--PLKwQsxpw4sA6G-59fVKN67AG0skWesxqo9Bh2XTyE5UP0k-RYz_3UDuRjc6LWF74_rVD7WaVrchIxP1EEmjgmKNf1V3JZKOQT3EiBknjfN0JmBeE" alt="Lamu Shela Channel Dhow Sail" class="w-full h-full object-cover" data-stitch-original-src="c39c08aa087c837f===../../images/dest_lamu.jpg">
+                  <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-light-surface text-light-primary text-label-sm" data-design-text-token="label-sm">Traditional Dhow</span>
+                </div>
+                <div class="p-4 flex flex-col flex-1 justify-between gap-3">
+                  <div>
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                      <span class="text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Lamu · 3 hrs</span>
+                      <span class="inline-flex items-center gap-1 text-label-md text-light-on-surface tabular-nums" data-design-text-token="label-md">
+                        <span class="material-symbols-outlined text-warning text-title-sm" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                        5.0 (54)
+                      </span>
+                    </div>
+                    <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Shela Channel Traditional Dhow Sail</h3>
+                    <p class="text-body-sm text-light-on-surface-variant mt-1" data-design-text-token="body-sm">Up to 10 guests · Sunset Cruise</p>
+                  </div>
+                  <div class="pt-3 border-t border-light-outline-variant flex items-center justify-between gap-2">
+                    <div>
+                      <span class="text-body-sm text-light-on-surface-variant block" data-design-text-token="body-sm">From</span>
+                      <span class="font-title text-title-md text-light-primary tabular-nums" data-design-text-token="title-md">KES 5,200</span>
+                    </div>
+                    <a href="../boat-details/BoatDetails.html" class="px-4 py-2 rounded-md bg-light-primary text-light-on-primary hover:bg-light-on-primary-container text-label-md transition-colors" data-design-text-token="label-md">
+                      View Details
+                    </a>
+                  </div>
+                </div>
+              </article>
+            </div>
+
+            <div class="pt-4 flex justify-center">
+              <button id="load-more-btn" type="button" class="px-6 py-3 rounded-md bg-light-primary text-light-on-primary hover:bg-light-on-primary-container text-label-lg transition-colors" data-design-text-token="label-lg">
+                Load More Boats
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </section>
+    </main>
+
+    <!-- Pre-Footer CTA Section -->
+    <section aria-labelledby="prefooter-heading" class="relative bg-ocean-blue overflow-hidden border-t border-light-outline-variant">
+      <img src="https://lh3.googleusercontent.com/aida/ALJJyrAYYN_AtQWNyT7ViGPLOxVomIXcHfcBfoG6t03r1W8B11dLXVz-zb77HmwEuMZcIo8e5QnhFkB1lWQ1GeDIfej7YBMqGaUJtCt8UTJyj96WUDz0T7Y7ga4RtAc_oER96rymkEfKt53BjwkVW9Ph7mrFdYf3exT5yM6P5LIjOVGjBcDn9-aFala4DIppuX4kYU_CFYK5dWnPhLMW92u9Rw2tuqoiQ1lWrBZ-BsJy68sq-r_ziw" alt aria-hidden="true" class="absolute inset-0 w-full h-full object-cover opacity-20" data-stitch-original-src="3d05b2e7c18e5be1===../../images/dest_diani.jpg">
+      <div class="absolute inset-0 bg-gradient-to-r from-deep-navy/95 via-ocean-blue/90 to-deep-navy/95"></div>
+
+      <div class="relative z-10 max-w-7xl mx-auto px-4 lg:px-6 py-16 lg:py-20">
+        <div class="max-w-3xl mx-auto text-center flex flex-col items-center gap-5">
+          <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-turquoise/20 border border-turquoise/40 text-light-turquoise text-label-md" data-design-text-token="label-md">
+            <span class="material-symbols-outlined text-turquoise text-title-sm" aria-hidden="true">sailing</span>
+            Kenyan Coast Experiences
+          </span>
+          <h2 id="prefooter-heading" class="font-headline text-display-md-mobile lg:text-display-md text-light-on-primary text-balance" data-design-text-token="display-md">
+            Ready to Explore the Kenyan Coast?
+          </h2>
+          <p class="text-body-lg text-light-on-primary/85 max-w-xl text-pretty" data-design-text-token="body-lg">
+            Discover unforgettable boat experiences and connect with local guides who know the coast best.
+          </p>
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 w-full sm:w-auto pt-2">
+            <a href="../boat-discovery/BoatDiscovery.html" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-md bg-light-primary text-light-on-primary hover:bg-turquoise hover:text-on-turquoise text-label-lg transition-colors duration-state-change" data-design-text-token="label-lg">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">directions_boat</span>
+              Explore Boats
+            </a>
+            <a href="../guide-discovery/GuideDiscovery.html" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-md bg-light-surface text-deep-navy hover:bg-light-turquoise text-label-lg transition-colors duration-state-change" data-design-text-token="label-lg">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">explore</span>
+              Find a Tour Guide
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Footer -->
+    <footer id="footer-contact" class="bg-deep-navy text-light-on-primary pt-14 lg:pt-16 pb-8">
+      <div class="max-w-7xl mx-auto px-4 lg:px-6">
+
+        <!-- 4-Column Navigation & Brand Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 pb-12">
+
+          <!-- Column 1: Brand Identity -->
+          <div class="flex flex-col gap-4">
+            <a href="../homepage/Homepage.html" class="inline-flex items-center gap-2.5 self-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-turquoise rounded-md">
+              <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                <rect width="32" height="32" rx="8" fill="#00A6A6"></rect>
+                <path d="M16 6L23 20H16V6Z" fill="#FFFFFF"></path>
+                <path d="M15 9L9 20H15V9Z" fill="#E7F5F5"></path>
+                <path d="M6 22.5C8.5 24 11.5 24 14 22.5C16.5 21 19.5 21 22 22.5C23.5 23.4 25 23.6 26 23.3" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"></path>
+              </svg>
+              <span class="font-headline text-headline-sm text-light-on-primary tracking-tight" data-design-text-token="headline-sm">PwaniExplore</span>
+            </a>
+            <p class="text-body-md text-light-on-primary/75 max-w-xs" data-design-text-token="body-md">
+              Discover the beauty of the Kenyan Coast. Book unique boat experiences and explore unforgettable destinations with trusted local guides.
+            </p>
+            <div class="flex items-center gap-3 pt-1" aria-label="Social media links">
+              <a href="#footer-contact" aria-label="Instagram" class="w-9 h-9 rounded-full border border-light-on-primary/20 flex items-center justify-center text-light-on-primary/75 hover:text-turquoise hover:border-turquoise transition-colors duration-state-change">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                  <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                  <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+                </svg>
+              </a>
+              <a href="#footer-contact" aria-label="Facebook" class="w-9 h-9 rounded-full border border-light-on-primary/20 flex items-center justify-center text-light-on-primary/75 hover:text-turquoise hover:border-turquoise transition-colors duration-state-change">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path>
+                </svg>
+              </a>
+              <a href="#footer-contact" aria-label="YouTube" class="w-9 h-9 rounded-full border border-light-on-primary/20 flex items-center justify-center text-light-on-primary/75 hover:text-turquoise hover:border-turquoise transition-colors duration-state-change">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"></path>
+                  <polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"></polygon>
+                </svg>
+              </a>
+              <a href="#footer-contact" aria-label="TikTok" class="w-9 h-9 rounded-full border border-light-on-primary/20 flex items-center justify-center text-light-on-primary/75 hover:text-turquoise hover:border-turquoise transition-colors duration-state-change">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"></path>
+                </svg>
+              </a>
+            </div>
+          </div>
+
+          <!-- Column 2: Explore -->
+          <div>
+            <h3 class="font-title text-title-sm text-light-on-primary mb-4" data-design-text-token="title-sm">Explore</h3>
+            <ul class="flex flex-col gap-2.5 text-body-md text-light-on-primary/75">
+              <li><a href="../boat-discovery/BoatDiscovery.html" class="hover:text-turquoise transition-colors duration-state-change">Explore Boats</a></li>
+              <li><a href="../guide-discovery/GuideDiscovery.html" class="hover:text-turquoise transition-colors duration-state-change">Find a Tour Guide</a></li>
+              <li><a href="../homepage/Homepage.html#categories" class="hover:text-turquoise transition-colors duration-state-change">Tour Experiences</a></li>
+              <li><a href="../homepage/Homepage.html#destinations" class="hover:text-turquoise transition-colors duration-state-change">Popular Destinations</a></li>
+              <li><a href="../homepage/Homepage.html#how-it-works" class="hover:text-turquoise transition-colors duration-state-change">How It Works</a></li>
+            </ul>
+          </div>
+
+          <!-- Column 3: Popular Destinations -->
+          <div>
+            <h3 class="font-title text-title-sm text-light-on-primary mb-4" data-design-text-token="title-sm">Popular Destinations</h3>
+            <ul class="flex flex-col gap-2.5 text-body-md text-light-on-primary/75">
+              <li><a href="../boat-discovery/BoatDiscovery.html?dest=Mombasa" class="hover:text-turquoise transition-colors duration-state-change">Mombasa</a></li>
+              <li><a href="../boat-discovery/BoatDiscovery.html?dest=Diani" class="hover:text-turquoise transition-colors duration-state-change">Diani</a></li>
+              <li><a href="../boat-discovery/BoatDiscovery.html?dest=Watamu" class="hover:text-turquoise transition-colors duration-state-change">Watamu</a></li>
+              <li><a href="../boat-discovery/BoatDiscovery.html?dest=Kilifi" class="hover:text-turquoise transition-colors duration-state-change">Kilifi</a></li>
+              <li><a href="../boat-discovery/BoatDiscovery.html?dest=Lamu" class="hover:text-turquoise transition-colors duration-state-change">Lamu</a></li>
+            </ul>
+          </div>
+
+          <!-- Column 4: For Providers & Support -->
+          <div>
+            <h3 class="font-title text-title-sm text-light-on-primary mb-4" data-design-text-token="title-sm">For Providers &amp; Support</h3>
+            <ul class="flex flex-col gap-2.5 text-body-md text-light-on-primary/75">
+              <li><a href="../homepage/Homepage.html#become-provider" class="hover:text-turquoise transition-colors duration-state-change">Become a Boat Operator</a></li>
+              <li><a href="../homepage/Homepage.html#become-provider" class="hover:text-turquoise transition-colors duration-state-change">Become a Tour Guide</a></li>
+              <li><a href="../homepage/Homepage.html" class="hover:text-turquoise transition-colors duration-state-change">Provider Login</a></li>
+              <li><a href="../homepage/Homepage.html#how-it-works" class="hover:text-turquoise transition-colors duration-state-change">Help Centre</a></li>
+              <li><a href="../homepage/Homepage.html#how-it-works" class="hover:text-turquoise transition-colors duration-state-change">FAQs</a></li>
+              <li><a href="#footer-contact" class="hover:text-turquoise transition-colors duration-state-change">Contact Us</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Newsletter Subscription Band -->
+        <div class="py-8 border-t border-light-on-primary/15 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div class="max-w-md">
+            <h3 class="font-title text-title-lg text-light-on-primary mb-1" data-design-text-token="title-lg">Get Coastal Inspiration</h3>
+            <p class="text-body-md text-light-on-primary/75" data-design-text-token="body-md">
+              Discover new experiences, destinations, and exclusive updates from the Kenyan Coast.
+            </p>
+          </div>
+          <div class="w-full lg:max-w-md">
+            <form id="footer-newsletter-form" novalidate class="flex flex-col sm:flex-row gap-2.5">
+              <label for="footer-newsletter-email" class="sr-only">Email address</label>
+              <input id="footer-newsletter-email" type="email" placeholder="Enter your email address" class="flex-1 px-4 py-3 rounded-md bg-ocean-blue border border-light-on-primary/25 text-light-on-primary placeholder:text-light-on-primary/75 text-body-md focus:outline-none focus:border-turquoise focus:ring-2 focus:ring-turquoise/40">
+              <button type="submit" class="px-5 py-3 rounded-md bg-turquoise text-on-turquoise hover:bg-light-turquoise text-label-lg whitespace-nowrap transition-colors duration-state-change" data-design-text-token="label-lg">
+                Subscribe
+              </button>
+            </form>
+            <p id="footer-newsletter-msg" class="text-body-sm text-light-on-primary/75 mt-2" data-design-text-token="body-sm">
+              We respect your privacy. Unsubscribe at any time.
+            </p>
+          </div>
+        </div>
+
+        <!-- Bottom Footer Bar -->
+        <div class="pt-6 border-t border-light-on-primary/15 flex flex-col sm:flex-row items-center justify-between gap-4 text-body-sm text-light-on-primary/75">
+          <span>© 2026 PwaniExplore. All rights reserved.</span>
+          <div class="flex flex-wrap items-center justify-center gap-6">
+            <a href="#footer-contact" class="hover:text-turquoise transition-colors duration-state-change">Privacy Policy</a>
+            <a href="#footer-contact" class="hover:text-turquoise transition-colors duration-state-change">Terms of Service</a>
+            <a href="#footer-contact" class="hover:text-turquoise transition-colors duration-state-change">Cookie Policy</a>
+          </div>
+        </div>
+
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      const mobileBtn = document.getElementById('mobile-menu-btn');
+      const mobileMenu = document.getElementById('mobile-menu');
+      if (mobileBtn && mobileMenu) {
+        mobileBtn.addEventListener('click', function () {
+          const isHidden = mobileMenu.classList.contains('hidden');
+          mobileMenu.classList.toggle('hidden', !isHidden);
+          mobileBtn.setAttribute('aria-expanded', String(isHidden));
+        });
+      }
+
+      const grid = document.getElementById('boats-grid');
+      const items = Array.from(document.querySelectorAll('.boat-item'));
+      const countEl = document.getElementById('results-count');
+      const priceRange = document.getElementById('price-range');
+      const priceVal = document.getElementById('price-val');
+
+      function applyFilters() {
+        const kw = (document.getElementById('boat-keyword').value || '').toLowerCase();
+        const dest = document.getElementById('boat-dest').value;
+        const maxPrice = Number(priceRange.value);
+        const minCap = Number(document.getElementById('filter-capacity').value);
+        const dur = document.getElementById('filter-duration').value;
+        const checkedTypes = Array.from(document.querySelectorAll('.filter-type:checked')).map(function (c) { return c.value; });
+        const checkedExps = Array.from(document.querySelectorAll('.filter-exp:checked')).map(function (c) { return c.value; });
+
+        let visible = 0;
+        items.forEach(function (el) {
+          const text = el.textContent.toLowerCase();
+          const d = el.getAttribute('data-dest');
+          const t = el.getAttribute('data-type');
+          const e = el.getAttribute('data-exp');
+          const p = Number(el.getAttribute('data-price'));
+          const c = Number(el.getAttribute('data-cap'));
+          const du = el.getAttribute('data-dur');
+
+          const ok = (!kw || text.includes(kw)) &&
+            (dest === 'all' || d === dest) &&
+            (p <= maxPrice) &&
+            (c >= minCap) &&
+            (dur === 'all' || du === dur) &&
+            (checkedTypes.length === 0 || checkedTypes.includes(t)) &&
+            (checkedExps.length === 0 || checkedExps.includes(e));
+
+          el.classList.toggle('hidden', !ok);
+          if (ok) visible += 1;
+        });
+
+        countEl.textContent = 'Showing ' + visible + ' verified boat experience' + (visible === 1 ? '' : 's');
+      }
+
+      priceRange.addEventListener('input', function () {
+        priceVal.textContent = 'KES ' + Number(priceRange.value).toLocaleString();
+        applyFilters();
+      });
+
+      document.getElementById('boat-search-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        applyFilters();
+      });
+
+      ['boat-dest', 'filter-capacity', 'filter-duration'].forEach(function (id) {
+        document.getElementById(id).addEventListener('change', applyFilters);
+      });
+      document.querySelectorAll('.filter-type, .filter-exp').forEach(function (cb) {
+        cb.addEventListener('change', applyFilters);
+      });
+
+      document.getElementById('clear-filters-btn').addEventListener('click', function () {
+        document.getElementById('boat-keyword').value = '';
+        document.getElementById('boat-dest').value = 'all';
+        priceRange.value = 30000;
+        priceVal.textContent = 'KES 30,000';
+        document.getElementById('filter-capacity').value = '0';
+        document.getElementById('filter-duration').value = 'all';
+        document.querySelectorAll('.filter-type, .filter-exp').forEach(function (cb) { cb.checked = false; });
+        applyFilters();
+      });
+
+      document.getElementById('sort-select').addEventListener('change', function (e) {
+        const mode = e.target.value;
+        const sorted = items.slice().sort(function (a, b) {
+          if (mode === 'price-asc') return Number(a.getAttribute('data-price')) - Number(b.getAttribute('data-price'));
+          if (mode === 'price-desc') return Number(b.getAttribute('data-price')) - Number(a.getAttribute('data-price'));
+          if (mode === 'rating') return Number(b.getAttribute('data-rating')) - Number(a.getAttribute('data-rating'));
+          return 0;
+        });
+        sorted.forEach(function (node) { grid.appendChild(node); });
+      });
+
+      const gridBtn = document.getElementById('view-grid-btn');
+      const listBtn = document.getElementById('view-list-btn');
+      gridBtn.addEventListener('click', function () {
+        grid.className = 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 items-stretch';
+        gridBtn.className = 'px-3 py-2 bg-light-primary text-light-on-primary';
+        listBtn.className = 'px-3 py-2 bg-light-surface text-light-on-surface-variant hover:text-light-primary';
+      });
+      listBtn.addEventListener('click', function () {
+        grid.className = 'grid grid-cols-1 gap-4 items-stretch';
+        listBtn.className = 'px-3 py-2 bg-light-primary text-light-on-primary';
+        gridBtn.className = 'px-3 py-2 bg-light-surface text-light-on-surface-variant hover:text-light-primary';
+      });
+
+      document.getElementById('load-more-btn').addEventListener('click', function () {
+        this.textContent = 'All available boats loaded';
+        this.disabled = true;
+        this.classList.add('opacity-70', 'cursor-not-allowed');
+      });
+
+      const newsletterForm = document.getElementById('footer-newsletter-form');
+      const newsletterEmail = document.getElementById('footer-newsletter-email');
+      const newsletterMsg = document.getElementById('footer-newsletter-msg');
+      if (newsletterForm && newsletterEmail && newsletterMsg) {
+        newsletterForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          const val = (newsletterEmail.value || '').trim();
+          const isValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
+          if (!isValid) {
+            newsletterEmail.classList.remove('border-light-on-primary/25', 'border-turquoise');
+            newsletterEmail.classList.add('border-error');
+            newsletterMsg.textContent = 'Please enter a valid email address.';
+            newsletterMsg.className = 'text-body-sm text-warning-container mt-2';
+            return;
+          }
+          newsletterEmail.classList.remove('border-error', 'border-light-on-primary/25');
+          newsletterEmail.classList.add('border-turquoise');
+          newsletterMsg.textContent = 'Subscribed! Check your inbox for Kenyan Coast inspiration.';
+          newsletterMsg.className = 'text-body-sm text-light-turquoise mt-2';
+          newsletterEmail.value = '';
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>
