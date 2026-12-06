@@ -4,6 +4,9 @@ import { signInWithGoogle } from '../firebase';
 import { createBookingRecord } from '../services/firestoreService';
 import { BookingSelection } from './BoatDetailsView';
 
+const INSURANCE_NOTICE =
+  'Passenger accident insurance is included for this trip. Ask your operator for the applicable policy terms, coverage limits, exclusions, and claims instructions before departure. Coverage is subject to the insurer’s policy.';
+
 interface BookingModalProps {
   selection: BookingSelection | null;
   user: User | null;
@@ -154,6 +157,11 @@ export function BookingModal({ selection, user, onClose }: BookingModalProps) {
               </div>
             </div>
 
+            <p className="p-3 rounded-md border border-light-outline-variant bg-soft-grey text-body-sm text-light-on-surface">
+              <span className="font-title">Accident insurance: </span>
+              {INSURANCE_NOTICE}
+            </p>
+
             <div className="p-4 rounded-md border border-light-outline-variant flex flex-col gap-2 text-body-md">
               <div className="flex justify-between gap-4">
                 <span className="text-light-on-surface-variant">Vessel</span>
@@ -205,6 +213,11 @@ export function BookingModal({ selection, user, onClose }: BookingModalProps) {
                 {selection.guests === 1 ? 'passenger' : 'passengers'}
               </span>
             </div>
+
+            <p className="p-3 rounded-md border border-light-outline-variant bg-soft-grey text-body-sm text-light-on-surface">
+              <span className="font-title">Accident insurance: </span>
+              {INSURANCE_NOTICE}
+            </p>
 
             {!user && (
               <div className="p-4 rounded-md border border-light-primary/30 bg-light-secondary-container flex flex-col sm:flex-row sm:items-center justify-between gap-3">
