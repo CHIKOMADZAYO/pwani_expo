@@ -91,4 +91,22 @@ If sign-in fails, check the browser console — `InfoModals.tsx` now logs the Fi
 2. Fill in your Firebase project values from the Firebase Console → Project Settings → General.
 3. Set `oAuthClientId` to your Google Cloud OAuth client ID for a **Web application**.
 
+## Partners & collaborators
+
+PwaniGo is built for Kenya's coastal tourism ecosystem. We aim to collaborate with:
+
+| Partner | Role |
+|---------|------|
+| Kenya Maritime Authority (KMA) | Vessel safety regulation, licensing, and marine safety standards |
+| Kenya Coast Tourist Association (KCTA) | Coastal tourism operator network and destination marketing |
+| Kenya Wildlife Service (KWS) | Marine park access, Kisite-Mpunguti and Watamu Marine National Park partnerships |
+| Kenya Ferry Services | Pier coordination and departure scheduling at Likoni and Mtongwe |
+| County governments (Mombasa, Kilifi, Kwale, Lamu) | Pier infrastructure, local operator registration, and tourism licensing |
+| Kenya Tourism Board (KTB) | National destination promotion and traveler trust |
+| Local beach management units (BMUs) | Community-based boat operator verification and sustainable fishing practices |
+| M-Pesa / Safaricom | Mobile money deposit and payment verification for bookings |
+
+Interested in partnering? Open an issue or contact the maintainers through the repo.
+
+
 

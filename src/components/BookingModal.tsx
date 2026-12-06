@@ -157,10 +157,15 @@ export function BookingModal({ selection, user, onClose }: BookingModalProps) {
               </div>
             </div>
 
-            <p className="p-3 rounded-md border border-light-outline-variant bg-soft-grey text-body-sm text-light-on-surface">
-              <span className="font-title">Accident insurance: </span>
-              {INSURANCE_NOTICE}
-            </p>
+            <div className="p-3 rounded-md border border-success/30 bg-success-container text-on-success-container text-body-sm flex items-start gap-2">
+              <span className="material-symbols-outlined text-success" aria-hidden="true">
+                health_and_safety
+              </span>
+              <p>
+                <span className="font-title">Accident insurance included: </span>
+                {INSURANCE_NOTICE}
+              </p>
+            </div>
 
             <div className="p-4 rounded-md border border-light-outline-variant flex flex-col gap-2 text-body-md">
               <div className="flex justify-between gap-4">
@@ -214,10 +219,15 @@ export function BookingModal({ selection, user, onClose }: BookingModalProps) {
               </span>
             </div>
 
-            <p className="p-3 rounded-md border border-light-outline-variant bg-soft-grey text-body-sm text-light-on-surface">
-              <span className="font-title">Accident insurance: </span>
-              {INSURANCE_NOTICE}
-            </p>
+            <div className="p-3 rounded-md border border-success/30 bg-success-container text-on-success-container text-body-sm flex items-start gap-2">
+              <span className="material-symbols-outlined text-success" aria-hidden="true">
+                health_and_safety
+              </span>
+              <p>
+                <span className="font-title">Accident insurance included: </span>
+                {INSURANCE_NOTICE}
+              </p>
+            </div>
 
             {!user && (
               <div className="p-4 rounded-md border border-light-primary/30 bg-light-secondary-container flex flex-col sm:flex-row sm:items-center justify-between gap-3">

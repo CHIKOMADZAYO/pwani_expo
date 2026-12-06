@@ -417,6 +417,96 @@ export function HomePageView({
           </div>
         </div>
       </section>
+
+      {/* Coastal Partners & Collaborators */}
+      <section className="py-12 lg:py-16 border-t border-light-outline-variant bg-light-surface">
+        <div className="max-w-7xl mx-auto px-4 lg:px-6 flex flex-col gap-8">
+          <div className="max-w-2xl text-center">
+            <p className="text-label-md text-light-primary mb-1">
+              Working With Kenya's Coast
+            </p>
+            <h2 className="font-headline text-headline-md lg:text-display-md-mobile text-light-on-surface text-balance">
+              Partners &amp; Collaborators
+            </h2>
+            <p className="text-body-md text-light-on-surface-variant mt-1.5">
+              PwaniGo works alongside regulators, tourism bodies, county governments,
+              and payment providers to keep coastal boating safe, verified, and
+              community-led.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-6 gap-8 items-center justify-center">
+            {PARTNERS.map((partner) => (
+              <div
+                key={partner.name}
+                className="flex flex-col items-center gap-2 p-3 rounded-lg border border-light-outline-variant bg-white hover:border-light-primary transition-colors cursor-default"
+                title={partner.name}
+              >
+                <div className="w-16 h-16 rounded-full bg-light-surface flex items-center justify-center overflow-hidden group-hover:scale-110 transition-transform duration-200">
+                  <img
+                    src={partner.logo}
+                    alt={partner.name}
+                    className="w-full h-full object-contain p-2"
+                    loading="lazy"
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
     </main>
   );
 }
+
+const PARTNERS: {
+  name: string;
+  logo: string;
+}[] = [
+  {
+    name: 'Kenya Maritime Authority',
+    logo: '/src/assets/images/kma.jpg',
+  },
+  {
+    name: 'Kenya Coast Tourist Association',
+    logo: '/src/assets/images/tra.jpg',
+  },
+  {
+    name: 'Kenya Wildlife Service',
+    logo: '/src/assets/images/tra.jpg',
+  },
+  {
+    name: 'Kenya Ferry Services',
+    logo: '/src/assets/images/tra.jpg',
+  },
+  {
+    name: 'Mombasa County Government',
+    logo: '/src/assets/images/msa.jpg',
+  },
+  {
+    name: 'Kilifi County Government',
+    logo: '/src/assets/images/klf.png',
+  },
+  {
+    name: 'Kwale County Government',
+    logo: '/src/assets/images/kwl.png',
+  },
+  {
+    name: 'Lamu County Government',
+    logo: '/src/assets/images/lm.jpg',
+  },
+  {
+    name: 'Kenya Tourism Board',
+    logo: '/src/assets/images/tra.jpg',
+  },
+  {
+    name: 'Beach Management Units',
+    logo: '/src/assets/images/tra.jpg',
+  },
+  {
+    name: 'M-Pesa / Safaricom',
+    logo: '/src/assets/images/tra.jpg',
+  },
+];
+
+

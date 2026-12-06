@@ -1,5 +1,6 @@
 import { initializeApp } from 'firebase/app';
 import {
+  User,
   getAuth,
   GoogleAuthProvider,
   signInWithRedirect,
@@ -7,6 +8,7 @@ import {
   signOut,
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
+  sendEmailVerification,
 } from 'firebase/auth';
 import { doc, getDocFromServer, getFirestore } from 'firebase/firestore';
 import firebaseConfig from '../firebase-applet-config.json';
@@ -24,12 +26,23 @@ export async function getGoogleRedirectResult() {
   return getRedirectResult(auth);
 }
 
-export async function signUpWithEmail(email: string, password: string) {
-  return createUserWithEmailAndPassword(auth, email, password);
+export async function signUpWithEmail(email: string, password: string): Promise<void> {
+  const { user } = await createUserWithEmailAndPassword(auth, email.trim(), password);
+  try {
+    await sendVerificationEmail(user);
+  } catch (error) {
+    await signOut(auth);
+    throw error;
+  }
+  await signOut(auth);
+}
+
+export async function sendVerificationEmail(user: User): Promise<void> {
+  await sendEmailVerification(user);
 }
 
 export async function signInWithEmail(email: string, password: string) {
-  return signInWithEmailAndPassword(auth, email, password);
+  return signInWithEmailAndPassword(auth, email.trim(), password);
 }
 
 export async function signOutUser() {

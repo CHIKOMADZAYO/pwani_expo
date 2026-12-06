@@ -131,10 +131,11 @@ export default function App() {
   // Firebase Auth listener
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
-      setUser(firebaseUser);
+      const verifiedUser = firebaseUser?.emailVerified ? firebaseUser : null;
+      setUser(verifiedUser);
       setAuthReady(true);
-      if (firebaseUser) {
-        void ensureUserProfile(firebaseUser);
+      if (verifiedUser) {
+        void ensureUserProfile(verifiedUser);
       } else {
         setBookings([]);
         setFavoriteIds([]);

@@ -1,7 +1,14 @@
 import { User } from 'firebase/auth';
+import { FirebaseError } from 'firebase/app';
 import { FormEvent, useState } from 'react';
 import { COASTAL_GUIDES, CoastalGuide, DestinationName } from '../data/boats';
-import { signInWithGoogle, signUpWithEmail, signInWithEmail } from '../firebase';
+import {
+  signInWithEmail,
+  signInWithGoogle,
+  signOutUser,
+  sendVerificationEmail,
+  signUpWithEmail,
+} from '../firebase';
 import {
   cancelBookingRecord,
   sendCaptainMessage,
@@ -51,6 +58,33 @@ const DESTINATION_CARDS: {
   },
 ];
 
+function getEmailAuthErrorMessage(error: unknown): string {
+  if (!(error instanceof FirebaseError)) {
+    return 'Could not complete email authentication. Please try again.';
+  }
+
+  switch (error.code) {
+    case 'auth/email-already-in-use':
+      return 'An account already exists for this email. Switch to sign in.';
+    case 'auth/invalid-email':
+      return 'Enter a valid email address.';
+    case 'auth/invalid-credential':
+    case 'auth/user-not-found':
+    case 'auth/wrong-password':
+      return 'Email or password is incorrect.';
+    case 'auth/weak-password':
+      return 'Choose a password with at least 6 characters.';
+    case 'auth/operation-not-allowed':
+      return 'Email/password sign-in is not enabled in Firebase.';
+    case 'auth/too-many-requests':
+      return 'Too many attempts. Please wait a while and try again.';
+    case 'auth/network-request-failed':
+      return 'Network error. Check your connection and try again.';
+    default:
+      return 'Could not complete email authentication. Please try again.';
+  }
+}
+
 export function InfoModals({
   activeModal,
   user,
@@ -65,6 +99,7 @@ export function InfoModals({
   const [authMode, setAuthMode] = useState<'signin' | 'signup'>('signin');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [authMessage, setAuthMessage] = useState<string | null>(null);
 
   const [providerSubmitted, setProviderSubmitted] = useState(false);
   const [providerBusiness, setProviderBusiness] = useState('');
@@ -97,17 +132,29 @@ export function InfoModals({
 
   const handleEmailAuth = async () => {
     setAuthError(null);
+    setAuthMessage(null);
     setAuthLoading(true);
     try {
       if (authMode === 'signup') {
         await signUpWithEmail(email, password);
+        setPassword('');
+        setAuthMode('signin');
+        setAuthMessage(`We sent a verification link to ${email.trim()}. Verify your email before signing in.`);
       } else {
-        await signInWithEmail(email, password);
+        const credential = await signInWithEmail(email, password);
+        if (!credential.user.emailVerified) {
+          try {
+            await sendVerificationEmail(credential.user);
+          } finally {
+            await signOutUser();
+          }
+          setAuthMessage(`We sent a verification link to ${email.trim()}. Verify your email before signing in.`);
+          return;
+        }
+        onClose();
       }
-      onClose();
-    } catch (err: any) {
-      console.error('Email auth error:', err?.code, err?.message);
-      setAuthError(err?.message ?? 'Email sign-in failed. Please try again.');
+    } catch (error: unknown) {
+      setAuthError(getEmailAuthErrorMessage(error));
     } finally {
       setAuthLoading(false);
     }
@@ -222,9 +269,15 @@ export function InfoModals({
                   <option value="Lamu">Lamu</option>
                 </select>
               </div>
-              <p className="p-3 rounded-md border border-light-outline-variant bg-soft-grey text-body-sm text-light-on-surface-variant">
-                Passenger accident insurance is included for booked tours and boat rides. Before your trip, ask the guide or operator for the applicable policy terms, coverage limits, exclusions, and claims instructions. Coverage is subject to the insurer's policy.
-              </p>
+              <div className="p-3 rounded-md border border-success/30 bg-success-container text-on-success-container text-body-sm flex items-start gap-2">
+                <span className="material-symbols-outlined text-success" aria-hidden="true">
+                  health_and_safety
+                </span>
+                <p>
+                  <span className="font-title">Accident insurance included: </span>
+                  Passenger accident insurance is included for booked tours and boat rides. Before your trip, ask the guide or operator for the applicable policy terms, coverage limits, exclusions, and claims instructions. Coverage is subject to the insurer's policy.
+                </p>
+              </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {filteredGuides.map((guide) => {
                   const isRequested = requestedGuideIds.includes(guide.id);
@@ -445,12 +498,19 @@ export function InfoModals({
                   {authMode === 'signup' ? 'Create account' : 'Sign in'}
                 </h3>
                 <p className="text-body-md text-light-on-surface-variant mt-1">
-                  Save boats, bookings &amp; captain messages across devices.
+                  {authMode === 'signup'
+                    ? 'Verify your email to access bookings and captain messages.'
+                    : 'Save boats, bookings & captain messages across devices.'}
                 </p>
               </div>
               {authError && (
-                <p className="w-full p-3 rounded-md bg-error-container text-on-error-container text-body-sm">
+                <p role="alert" className="w-full p-3 rounded-md bg-error-container text-on-error-container text-body-sm">
                   {authError}
+                </p>
+              )}
+              {authMessage && (
+                <p role="status" className="w-full p-3 rounded-md bg-success-container text-on-success-container text-body-sm">
+                  {authMessage}
                 </p>
               )}
               <form onSubmit={(e) => { e.preventDefault(); handleEmailAuth(); }} className="w-full flex flex-col gap-3">
@@ -462,7 +522,7 @@ export function InfoModals({
                   disabled={authLoading}
                   className="w-full rounded-md border border-light-outline-variant px-3.5 py-2 text-body-md"
                   required
-                  autoComplete={authMode === 'signup' ? 'email' : 'current-email'}
+                  autoComplete="email"
                 />
                 <input
                   type="password"
@@ -470,6 +530,7 @@ export function InfoModals({
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   disabled={authLoading}
+                  minLength={authMode === 'signup' ? 6 : undefined}
                   className="w-full rounded-md border border-light-outline-variant px-3.5 py-2 text-body-md"
                   required
                   autoComplete={authMode === 'signup' ? 'new-password' : 'current-password'}
@@ -499,9 +560,19 @@ export function InfoModals({
                   <span>{authLoading ? 'Signing in...' : 'Continue with Google'}</span>
                 </button>
               </form>
-              <p className="text-body-sm text-light-on-surface-variant cursor-pointer select-none" onClick={() => setAuthMode(authMode === 'signin' ? 'signup' : 'signin')}>
+              <button
+                type="button"
+                disabled={authLoading}
+                className="text-body-sm text-light-on-surface-variant cursor-pointer select-none disabled:opacity-60"
+                onClick={() => {
+                  setAuthMode(authMode === 'signin' ? 'signup' : 'signin');
+                  setAuthError(null);
+                  setAuthMessage(null);
+                  setPassword('');
+                }}
+              >
                 {authMode === 'signin' ? "Don't have an account? Sign up" : 'Already have an account? Sign in'}
-              </p>
+              </button>
             </div>
           )}
 
