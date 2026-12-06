@@ -69,7 +69,7 @@ service cloud.firestore {
         && data.totalPrice is number && data.totalPrice >= 0 && data.totalPrice <= 1000000
         && data.depositAmount is number && data.depositAmount >= 0 && data.depositAmount <= data.totalPrice
         && data.paymentMethod in ['mpesa_deposit', 'pay_at_pier']
-        && data.paymentStatus in ['deposit_confirmed', 'pending_pier_payment']
+        && data.paymentStatus in ['deposit_confirmed', 'pending_payment_verification', 'pending_pier_payment']
         && (!data.keys().hasAny(['mpesaCode']) || (data.mpesaCode is string && data.mpesaCode.size() <= 24))
         && data.guestName is string && data.guestName.size() >= 1 && data.guestName.size() <= 100
         && data.guestPhone is string && data.guestPhone.size() >= 6 && data.guestPhone.size() <= 30
@@ -130,7 +130,9 @@ service cloud.firestore {
       allow create: if isValidId(bookingId) && isSignedIn()
         && isValidBooking(incoming())
         && incoming().createdAt == request.time
-        && incoming().status in ['requested', 'confirmed'];
+        && incoming().status == 'requested'
+        && incoming().paymentStatus in ['pending_payment_verification', 'pending_pier_payment']
+        && !incoming().keys().hasAny(['mpesaCode']);
       allow update: if isValidId(bookingId) && isSignedIn()
         && existing().userId == request.auth.uid
         && existing().status != 'cancelled'

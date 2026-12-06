@@ -22,9 +22,8 @@ export function BookingModal({ selection, user, onClose }: BookingModalProps) {
   const [error, setError] = useState<string | null>(null);
   const [confirmation, setConfirmation] = useState<{
     reference: string;
-    mpesaCode?: string;
     depositAmount: number;
-    status: 'confirmed' | 'requested';
+    paymentMethod: 'mpesa_deposit' | 'pay_at_pier';
   } | null>(null);
 
   useEffect(() => {
@@ -75,12 +74,6 @@ export function BookingModal({ selection, user, onClose }: BookingModalProps) {
     setError(null);
 
     const refCode = `PG-${Math.floor(100000 + Math.random() * 900000)}`;
-    const mpesaCode =
-      paymentMethod === 'mpesa_deposit'
-        ? `MPX${Math.random().toString(36).substring(2, 8).toUpperCase()}`
-        : undefined;
-    const status = paymentMethod === 'mpesa_deposit' ? 'confirmed' : 'requested';
-
     try {
       await createBookingRecord({
         userId: user.uid,
@@ -96,22 +89,19 @@ export function BookingModal({ selection, user, onClose }: BookingModalProps) {
         paymentMethod,
         paymentStatus:
           paymentMethod === 'mpesa_deposit'
-            ? 'deposit_confirmed'
+            ? 'pending_payment_verification'
             : 'pending_pier_payment',
-        mpesaCode,
         guestName: guestName.trim(),
         guestPhone: guestPhone.trim(),
         guestEmail: guestEmail.trim(),
         notes: notes.trim(),
         operatorName: selection.boat.operator.name,
-        status,
       });
 
       setConfirmation({
         reference: refCode,
-        mpesaCode,
         depositAmount,
-        status,
+        paymentMethod,
       });
     } catch {
       setError('Could not save your booking right now. Please try again.');
@@ -131,9 +121,7 @@ export function BookingModal({ selection, user, onClose }: BookingModalProps) {
         <div className="px-6 py-4 border-b border-light-outline-variant flex items-center justify-between gap-4">
           <h2 id="booking-modal-title" className="font-headline text-headline-sm text-light-on-surface">
             {confirmation
-              ? confirmation.status === 'confirmed'
-                ? 'Booking Confirmed'
-                : 'Booking Request Sent'
+              ? 'Booking Request Sent'
               : 'Complete Your Boat Booking'}
           </h2>
           <button
@@ -157,11 +145,10 @@ export function BookingModal({ selection, user, onClose }: BookingModalProps) {
               <div>
                 <p className="font-title text-title-sm">
                   Reference {confirmation.reference}
-                  {confirmation.mpesaCode ? ` · M-Pesa ${confirmation.mpesaCode}` : ''}
                 </p>
                 <p className="text-body-sm mt-0.5">
-                  {confirmation.status === 'confirmed'
-                    ? `Your 20% M-Pesa deposit (KES ${confirmation.depositAmount.toLocaleString()}) is confirmed with ${selection.boat.operator.name}. Boarding details are saved in My Trips.`
+                  {confirmation.paymentMethod === 'mpesa_deposit'
+                    ? `Your booking request and 20% M-Pesa deposit intent (KES ${confirmation.depositAmount.toLocaleString()}) have been saved. Payment has not been verified; ${selection.boat.operator.name} will follow up.`
                     : `Your request has been saved and sent to ${selection.boat.operator.name}. You can message the captain anytime from My Trips.`}
                 </p>
               </div>
@@ -258,7 +245,7 @@ export function BookingModal({ selection, user, onClose }: BookingModalProps) {
                     M-Pesa 20% Deposit
                   </span>
                   <span className="text-body-sm text-light-primary tabular-nums">
-                    Pay KES {Math.round(selection.totalPrice * 0.2).toLocaleString()} now · Instant confirmation
+                    20% deposit · Payment verified by operator
                   </span>
                 </button>
                 <button
@@ -364,7 +351,7 @@ export function BookingModal({ selection, user, onClose }: BookingModalProps) {
                 {submitting
                   ? 'Saving...'
                   : paymentMethod === 'mpesa_deposit'
-                    ? `Confirm M-Pesa Deposit (KES ${depositAmount.toLocaleString()})`
+                    ? `Request M-Pesa Deposit (KES ${depositAmount.toLocaleString()})`
                     : 'Submit Booking Request'}
               </button>
             </div>

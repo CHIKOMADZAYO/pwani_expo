@@ -468,7 +468,9 @@ export function InfoModals({
                                 : 'bg-warning-container text-on-warning-container'
                           }`}
                         >
-                          {b.status === 'confirmed'
+                          {b.paymentStatus === 'pending_payment_verification'
+                            ? 'Payment Pending'
+                            : b.status === 'confirmed'
                             ? 'Deposit Confirmed'
                             : b.status === 'cancelled'
                               ? 'Cancelled'
