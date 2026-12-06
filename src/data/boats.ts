@@ -65,6 +65,7 @@ export interface CoastalGuide {
   ratePerDay: number;
   rating: number;
   tripsCompleted: number;
+  image: string;
 }
 
 const IMG_SUNSET_DHOW = '/src/assets/images/boat_sunset_dhow_1796504774109.jpg';
@@ -646,6 +647,7 @@ export const COASTAL_GUIDES: CoastalGuide[] = [
     ratePerDay: 4500,
     rating: 4.9,
     tripsCompleted: 310,
+    image: `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32' fill='none'%3E%3Ccircle cx='16' cy='16' r='16' fill='%231D4ED8'/%3E%3Ccircle cx='16' cy='10' r='5' fill='%23FDE047'/%3E%3Cpath d='M10 16 Q16 24 22 16' stroke='%231D4ED8' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='22' r='2' fill='%23FFFFFF'/%3E%3C/svg%3E`,
   },
   {
     id: 'guide-2',
@@ -656,6 +658,7 @@ export const COASTAL_GUIDES: CoastalGuide[] = [
     ratePerDay: 4000,
     rating: 4.9,
     tripsCompleted: 265,
+    image: `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32' fill='none'%3E%3Ccircle cx='16' cy='16' r='16' fill='%2322C55E'/%3E%3Cellipse cx='16' cy='10' rx='5' ry='4.5' fill='%23FCD34D'/%3E%3Cpath d='M11 16 Q16 25 21 16' stroke='%2322C55E' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M12 10 Q16 8 20 10' stroke='%2322C55E' stroke-width='2' fill='none'/%3E%3C/svg%3E`,
   },
   {
     id: 'guide-3',
@@ -666,6 +669,7 @@ export const COASTAL_GUIDES: CoastalGuide[] = [
     ratePerDay: 4200,
     rating: 4.8,
     tripsCompleted: 184,
+    image: `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32' fill='none'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23EAB308'/%3E%3Ccircle cx='16' cy='10' r='4.5' fill='%23FFFFFF'/%3E%3Cpath d='M11 16 Q16 24 21 16' stroke='%23EAB308' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M13 9 Q16 11 19 9' stroke='%23EAB308' stroke-width='2' fill='none'/%3E%3C/svg%3E`,
   },
   {
     id: 'guide-4',
@@ -676,5 +680,6 @@ export const COASTAL_GUIDES: CoastalGuide[] = [
     ratePerDay: 5000,
     rating: 5.0,
     tripsCompleted: 412,
+    image: `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32' fill='none'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23DC2626'/%3E%3Ccircle cx='16' cy='10' r='5' fill='%23FDE047'/%3E%3Cpath d='M10 16 Q16 24 22 16' stroke='%23DC2626' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M12 10 Q16 8 20 10' stroke='%23DC2626' stroke-width='2' fill='none'/%3E%3C/svg%3E`,
   },
 ];

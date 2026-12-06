@@ -286,6 +286,13 @@ export function InfoModals({
                       key={guide.id}
                       className="p-4 rounded-lg border border-light-outline-variant flex flex-col justify-between gap-3"
                     >
+                      <div className="relative aspect-[4/5] mb-3 overflow-hidden">
+                        <img
+                          src={guide.image}
+                          alt={guide.name}
+                          className="w-full h-full object-cover rounded-lg"
+                        />
+                      </div>
                       <div>
                         <div className="flex items-center justify-between gap-2 mb-1">
                           <span className="font-title text-title-md text-light-on-surface">
