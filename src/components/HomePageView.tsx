@@ -455,6 +455,59 @@ export function HomePageView({
           </div>
         </div>
       </section>
+
+      {/* Frequently Asked Questions */}
+      <section className="py-12 lg:py-16 bg-light-surface border-t border-light-outline-variant">
+        <div className="max-w-3xl mx-auto px-4 lg:px-6 flex flex-col gap-8">
+          <div className="text-center">
+            <p className="text-label-md text-light-primary mb-1">
+              Frequently Asked Questions
+            </p>
+            <h2 className="font-headline text-headline-md lg:text-display-md-mobile text-light-on-surface text-balance">
+              Everything You Need to Know
+            </h2>
+          </div>
+
+          <div className="space-y-3">
+            {FAQS.map((faq, index) => {
+              const [open, setOpen] = useState(false);
+              return (
+                <div
+                  key={index}
+                  className="rounded-lg border border-light-outline-variant bg-white overflow-hidden"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setOpen((prev) => !prev)}
+                    className="flex items-center justify-between w-full px-4 py-3.5 text-left hover:bg-light-secondary-container transition-colors focus:outline-none"
+                    aria-expanded={open}
+                    aria-controls={`faq-${index}`}
+                  >
+                    <h3 className="font-title text-title-md text-light-on-surface">
+                      {faq.question}
+                    </h3>
+                    <span
+                      className={`material-symbols-outlined text-title-sm transition-transform duration-200 ${
+                        open ? 'rotate-180' : ''
+                      }`}
+                      aria-hidden="true"
+                    >
+                      expand_more
+                    </span>
+                  </button>
+                  {open && (
+                    <div className="px-4 pb-4 border-t border-light-outline-variant/50">
+                      <p className="text-body-sm text-light-on-surface-variant leading-relaxed">
+                        {faq.answer}
+                      </p>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
     </main>
   );
 }
@@ -506,6 +559,42 @@ const PARTNERS: {
   {
     name: 'M-Pesa / Safaricom',
     logo: '/src/assets/images/tra.jpg',
+  },
+];
+
+const FAQS: {
+  question: string;
+  answer: string;
+}[] = [
+  {
+    question: 'How do I book a boat?',
+    answer:
+      'Select a destination, browse verified boats, pick your trip date, and confirm with a 20% M-Pesa deposit. The captain will confirm your pickup pier and time within 24 hours.',
+  },
+  {
+    question: 'Is it safe to book through PwaniGo?',
+    answer:
+      'Yes. All boat captains are verified and licensed, life vests are provided for adults and children, and VHF marine radios are onboard. Every booking includes passenger accident insurance.',
+  },
+  {
+    question: 'What payment methods are accepted?',
+    answer:
+      'We accept M-Pesa mobile money for the 20% instant deposit. The remaining balance is paid directly to the captain at the pier in cash or M-Pesa before departure.',
+  },
+  {
+    question: 'Can I cancel or modify my booking?',
+    answer:
+      'Yes. You can cancel or request changes from the My Trips page. Deposits are refundable if you cancel at least 48 hours before departure, subject to the captain\u2019s cancellation policy.',
+  },
+  {
+    question: 'Do I need an account to book?',
+    answer:
+      'No account is required to browse boats. You only need to sign in with Google or email to save bookings, message your captain, and track trips across devices.',
+  },
+  {
+    question: 'Which coasts and destinations do you cover?',
+    answer:
+      'PwaniGo operates across Diani, Watamu, Kilifi, Mombasa, and Lamu \u2014 including Kisite Marine Park, Wasini, Shela Channel, and deep-sea sport fishing charters.',
   },
 ];
 
