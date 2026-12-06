@@ -131,7 +131,10 @@ service cloud.firestore {
         && isValidBooking(incoming())
         && incoming().createdAt == request.time
         && incoming().status == 'requested'
-        && incoming().paymentStatus in ['pending_payment_verification', 'pending_pier_payment']
+        && (
+          (incoming().paymentMethod == 'mpesa_deposit' && incoming().paymentStatus == 'pending_payment_verification') ||
+          (incoming().paymentMethod == 'pay_at_pier' && incoming().paymentStatus == 'pending_pier_payment')
+        )
         && !incoming().keys().hasAny(['mpesaCode']);
       allow update: if isValidId(bookingId) && isSignedIn()
         && existing().userId == request.auth.uid

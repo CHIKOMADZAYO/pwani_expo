@@ -461,20 +461,22 @@ export function InfoModals({
                         </span>
                         <span
                           className={`px-2 py-0.5 rounded text-label-sm ${
-                            b.status === 'confirmed'
-                              ? 'bg-success-container text-on-success-container'
-                              : b.status === 'cancelled'
-                                ? 'bg-error-container text-on-error-container'
-                                : 'bg-warning-container text-on-warning-container'
+                            b.status === 'cancelled'
+                              ? 'bg-error-container text-on-error-container'
+                              : b.paymentStatus === 'pending_payment_verification'
+                                ? 'bg-warning-container text-on-warning-container'
+                                : b.status === 'confirmed'
+                                  ? 'bg-success-container text-on-success-container'
+                                  : 'bg-warning-container text-on-warning-container'
                           }`}
                         >
                           {b.paymentStatus === 'pending_payment_verification'
                             ? 'Payment Pending'
                             : b.status === 'confirmed'
-                            ? 'Deposit Confirmed'
-                            : b.status === 'cancelled'
-                              ? 'Cancelled'
-                              : 'Pending Operator'}
+                              ? 'Deposit Confirmed'
+                              : b.status === 'cancelled'
+                                ? 'Cancelled'
+                                : 'Pending Operator'}
                         </span>
                       </div>
                       <span className="font-title text-title-sm text-light-on-surface tabular-nums">
@@ -489,11 +491,6 @@ export function InfoModals({
                       <p className="text-body-sm text-light-on-surface-variant">
                         {b.date} · {b.departureTime} · {b.guests} guests · {b.operatorName}
                       </p>
-                      {b.mpesaCode && (
-                        <p className="text-body-sm text-success mt-1 tabular-nums">
-                          M-Pesa receipt {b.mpesaCode} · Deposit paid: KES {b.depositAmount.toLocaleString()}
-                        </p>
-                      )}
                     </div>
 
                     {b.captainMessage && (

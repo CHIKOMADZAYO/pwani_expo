@@ -245,7 +245,7 @@ export function BookingModal({ selection, user, onClose }: BookingModalProps) {
                     M-Pesa 20% Deposit
                   </span>
                   <span className="text-body-sm text-light-primary tabular-nums">
-                    20% deposit · Payment verified by operator
+                    20% deposit · Operator verification required
                   </span>
                 </button>
                 <button

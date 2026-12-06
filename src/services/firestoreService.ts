@@ -28,8 +28,7 @@ export interface StoredBooking {
   totalPrice: number;
   depositAmount: number;
   paymentMethod: 'mpesa_deposit' | 'pay_at_pier';
-  paymentStatus: 'deposit_confirmed' | 'pending_payment_verification' | 'pending_pier_payment';
-  mpesaCode?: string;
+  paymentStatus: 'pending_payment_verification' | 'pending_pier_payment';
   guestName: string;
   guestPhone: string;
   guestEmail: string;
@@ -101,12 +100,9 @@ export function subscribeUserBookings(
           depositAmount: Number(data.depositAmount || 0),
           paymentMethod: data.paymentMethod === 'mpesa_deposit' ? 'mpesa_deposit' : 'pay_at_pier',
           paymentStatus:
-            data.paymentStatus === 'deposit_confirmed'
-              ? 'deposit_confirmed'
-              : data.paymentStatus === 'pending_payment_verification'
-                ? 'pending_payment_verification'
-              : 'pending_pier_payment',
-          mpesaCode: data.mpesaCode ? String(data.mpesaCode) : undefined,
+            data.paymentStatus === 'pending_pier_payment'
+              ? 'pending_pier_payment'
+              : 'pending_payment_verification',
           guestName: String(data.guestName || ''),
           guestPhone: String(data.guestPhone || ''),
           guestEmail: String(data.guestEmail || ''),
@@ -114,11 +110,13 @@ export function subscribeUserBookings(
           captainMessage: data.captainMessage ? String(data.captainMessage) : undefined,
           operatorName: String(data.operatorName || ''),
           status:
-            data.status === 'confirmed'
-              ? 'confirmed'
-              : data.status === 'cancelled'
-                ? 'cancelled'
-                : 'requested',
+            data.status === 'cancelled'
+              ? 'cancelled'
+              : data.paymentStatus === 'deposit_confirmed'
+                ? 'requested'
+                : data.status === 'confirmed'
+                  ? 'confirmed'
+                  : 'requested',
           createdAtMs: ts,
         };
       });
@@ -193,7 +191,6 @@ export interface CreateBookingPayload {
   guestEmail: string;
   notes?: string;
   operatorName: string;
-  status: 'requested';
 }
 
 export async function createBookingRecord(payload: CreateBookingPayload): Promise<void> {
@@ -217,7 +214,7 @@ export async function createBookingRecord(payload: CreateBookingPayload): Promis
       guestPhone: payload.guestPhone.slice(0, 30),
       guestEmail: payload.guestEmail.slice(0, 160),
       operatorName: payload.operatorName.slice(0, 120),
-      status: payload.status,
+      status: 'requested',
       createdAt: serverTimestamp(),
     };
     if (payload.notes && payload.notes.trim()) {
