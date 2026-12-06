@@ -5,7 +5,7 @@ import { createBookingRecord } from '../services/firestoreService';
 import { BookingSelection } from './BoatDetailsView';
 
 const INSURANCE_NOTICE =
-  'Passenger accident insurance is included for this trip. Ask your operator for the applicable policy terms, coverage limits, exclusions, and claims instructions before departure. Coverage is subject to the insurer’s policy.';
+  "Passenger accident insurance is included for this trip. Ask your operator for the applicable policy terms, coverage limits, exclusions, and claims instructions before departure. Coverage is subject to the insurer's policy.";
 
 interface BookingModalProps {
   selection: BookingSelection | null;

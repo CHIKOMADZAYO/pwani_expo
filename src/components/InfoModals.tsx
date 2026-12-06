@@ -209,9 +209,6 @@ export function InfoModals({
                 <p className="text-body-md text-light-on-surface-variant">
                   Pair your boat charter with a licensed local guide for reef ecology or Swahili heritage tours.
                 </p>
-                <p className="p-3 rounded-md border border-light-outline-variant bg-soft-grey text-body-sm text-light-on-surface-variant">
-                  Passenger accident insurance is included for booked tours and boat rides. Before your trip, ask the guide or operator for the applicable policy terms, coverage limits, exclusions, and claims instructions. Coverage is subject to the insurer’s policy.
-                </p>
                 <select
                   aria-label="Filter guides by destination"
                   value={guideFilter}
@@ -225,6 +222,9 @@ export function InfoModals({
                   <option value="Lamu">Lamu</option>
                 </select>
               </div>
+              <p className="p-3 rounded-md border border-light-outline-variant bg-soft-grey text-body-sm text-light-on-surface-variant">
+                Passenger accident insurance is included for booked tours and boat rides. Before your trip, ask the guide or operator for the applicable policy terms, coverage limits, exclusions, and claims instructions. Coverage is subject to the insurer's policy.
+              </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {filteredGuides.map((guide) => {
                   const isRequested = requestedGuideIds.includes(guide.id);
