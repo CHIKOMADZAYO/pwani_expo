@@ -30,47 +30,189 @@ const FEATURED_BOAT_IDS = [
   'lamu-shela-dhow',
 ];
 
-const COASTAL_DESTINATIONS: {
+const DESTINATIONS: {
   name: DestinationName;
-  subtitle: string;
-  description: string;
   image: string;
-  alt: string;
+  boats: number;
+  guides: number;
 }[] = [
   {
+    name: 'Mombasa',
+    image: '/src/assets/images/boat_mombasa_glass_1796504775665.jpg',
+    boats: 24,
+    guides: 18,
+  },
+  {
     name: 'Diani',
-    subtitle: 'South Coast Reefs & Wasini',
-    description: 'White coral sandbars, sunset dhows, and dolphin channels into Kisite Marine Park.',
-    image: '/src/assets/images/coast_aerial_sandbar_1796507382383.jpg',
-    alt: 'Aerial view of Diani Beach coral lagoon and white sandbar',
+    image: '/src/assets/images/boat_sunset_dhow_1796504774109.jpg',
+    boats: 32,
+    guides: 14,
   },
   {
     name: 'Watamu',
-    subtitle: 'Blue Lagoon & Mida Creek',
-    description: 'Turtle-rich snorkelling reefs, crystal tidal pools, and mangrove dusk sails.',
-    image: '/src/assets/images/coast_reef_snorkel_1796507383077.jpg',
-    alt: 'Coral reef gardens and tropical fish in Watamu Marine Park',
-  },
-  {
-    name: 'Lamu',
-    subtitle: 'Shela Channel & Stone Town',
-    description: 'Silent wind-powered jahazi dhows gliding between Lamu and Manda islands.',
-    image: '/src/assets/images/coast_swahili_dhow_1796507383837.jpg',
-    alt: 'Traditional Swahili dhow sailing past Lamu Stone Town at sunset',
+    image: '/src/assets/images/boat_wasini_snorkel_1796504774747.jpg',
+    boats: 19,
+    guides: 11,
   },
   {
     name: 'Kilifi',
-    subtitle: 'Deep Creek & Pelagic Waters',
-    description: 'Sheltered creek moorings and offshore Indian Ocean sport fishing charters.',
     image: '/src/assets/images/boat_deep_sea_fishing_1796504775337.jpg',
-    alt: 'Deep sea sport fishing charter departing Kilifi Creek',
+    boats: 15,
+    guides: 9,
   },
   {
-    name: 'Mombasa',
-    subtitle: 'Nyali Reef & Marine Park',
-    description: 'Family-friendly glass-bottom coral viewing and historic coastal harbour routes.',
+    name: 'Lamu',
+    image: '/src/assets/images/boat_lamu_dhow_1796504775601.jpg',
+    boats: 21,
+    guides: 16,
+  },
+];
+
+const CATEGORY_TILES: {
+  title: string;
+  subtitle: string;
+  image: string;
+}[] = [
+  {
+    title: 'Dhow Cruises',
+    subtitle: 'Boat Experience',
+    image: '/src/assets/images/boat_sunset_dhow_1796504774109.jpg',
+  },
+  {
+    title: 'Private Boat Trips',
+    subtitle: 'Boat Experience',
+    image: '/src/assets/images/boat_private_charter_1796504774378.jpg',
+  },
+  {
+    title: 'Snorkelling',
+    subtitle: 'Boat Experience',
+    image: '/src/assets/images/boat_wasini_snorkel_1796504774747.jpg',
+  },
+  {
+    title: 'Fishing Trips',
+    subtitle: 'Boat Experience',
+    image: '/src/assets/images/boat_deep_sea_fishing_1796504775337.jpg',
+  },
+  {
+    title: 'Historical Tours',
+    subtitle: 'Guided Tour',
     image: '/src/assets/images/boat_mombasa_glass_1796504775665.jpg',
-    alt: 'Glass-bottom boat gliding over Mombasa Marine Park coral reef',
+  },
+  {
+    title: 'Cultural Experiences',
+    subtitle: 'Guided Tour',
+    image: '/src/assets/images/boat_lamu_dhow_1796504775601.jpg',
+  },
+  {
+    title: 'Food Tours',
+    subtitle: 'Guided Tour',
+    image: '/src/assets/images/coast_island_lifestyle_1796507383714.jpg',
+  },
+  {
+    title: 'Nature Tours',
+    subtitle: 'Guided Tour',
+    image: '/src/assets/images/coast_reef_snorkel_1796507383077.jpg',
+  },
+];
+
+const HOW_IT_WORKS: {
+  step: number;
+  icon: string;
+  title: string;
+  description: string;
+}[] = [
+  {
+    step: 1,
+    icon: 'travel_explore',
+    title: 'Discover an experience',
+    description:
+      'Search by boat trip or guided tour across Mombasa, Diani, Watamu, Kilifi, and Lamu.',
+  },
+  {
+    step: 2,
+    icon: 'directions_boat',
+    title: 'Choose your boat or guide',
+    description:
+      'Compare verified operator profiles, capacity, inclusions, and real traveller reviews.',
+  },
+  {
+    step: 3,
+    icon: 'event_available',
+    title: 'Submit your booking',
+    description:
+      'Pick your date, departure time, and group size to send your booking request.',
+  },
+  {
+    step: 4,
+    icon: 'verified',
+    title: 'Receive confirmation',
+    description:
+      'Track your request status in real time until your coastal trip is confirmed.',
+  },
+];
+
+const WHY_BOOK_WITH_US: {
+  icon: string;
+  title: string;
+  description: string;
+}[] = [
+  {
+    icon: 'verified_user',
+    title: 'Verified providers',
+    description: 'Screened boat captains & licensed guides.',
+  },
+  {
+    icon: 'tsunami',
+    title: 'Authentic coastal trips',
+    description: 'Curated exclusively for Kenya\u2019s coast.',
+  },
+  {
+    icon: 'bolt',
+    title: 'Simple booking',
+    description: 'Clear steps with status timeline tracking.',
+  },
+  {
+    icon: 'receipt_long',
+    title: 'Transparent pricing',
+    description: 'Clear inclusions, capacity, and pricing.',
+  },
+  {
+    icon: 'reviews',
+    title: 'Customer reviews',
+    description: 'Honest ratings from verified guests.',
+  },
+];
+
+const TESTIMONIALS: {
+  name: string;
+  location: string;
+  trip: string;
+  rating: number;
+  quote: string;
+}[] = [
+  {
+    name: 'Wanjiku Mwangi',
+    location: 'Nairobi',
+    trip: 'Traditional Dhow Sunset Cruise',
+    rating: 5,
+    quote:
+      'Our sunset dhow in Diani was effortless to book. The captain knew the calmest reef channel and the Swahili snacks were fresh.',
+  },
+  {
+    name: 'Daniel Kiprop',
+    location: 'Eldoret',
+    trip: 'Mombasa Old Town Walk',
+    rating: 5,
+    quote:
+      'Amina brought Mombasa Old Town to life. Every spice stall and historic doorway had a story we would never have found alone.',
+  },
+  {
+    name: 'Claire Lindqvist',
+    location: 'Stockholm',
+    trip: 'Private Ocean Boat Trip',
+    rating: 5,
+    quote:
+      'Seeing exact boat capacity, inclusions, and guide languages upfront made planning our Watamu family day simple and stress-free.',
   },
 ];
 
@@ -108,7 +250,7 @@ export function HomePageView({
         <form
           id="home-search-form"
           onSubmit={handleSubmit}
-          className="bg-light-surface/95 backdrop-blur-sm rounded-lg p-4 shadow-md grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end"
+          className="bg-light-surface/95 backdrop-blur-sm rounded-lg p-4 shadow-md grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end -mt-10 pb-8"
         >
           <div className="lg:col-span-4">
             <label
@@ -179,7 +321,7 @@ export function HomePageView({
       </CoastHeroSection>
 
       {/* Featured Vessels Along the Coast */}
-      <section className="py-12 lg:py-16 border-b border-light-outline-variant bg-light-surface">
+      <section id="featured-boats" className="py-12 lg:py-16 border-b border-light-outline-variant bg-light-surface">
         <div className="max-w-7xl mx-auto px-4 lg:px-6 flex flex-col gap-8">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
@@ -195,14 +337,14 @@ export function HomePageView({
               onClick={onGoExplore}
               className="inline-flex items-center gap-1.5 text-label-lg text-light-primary hover:underline whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <span>Browse all verified boats</span>
+              <span>View all boats</span>
               <span className="material-symbols-outlined text-title-md" aria-hidden="true">
                 arrow_forward
               </span>
             </button>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
             {featuredBoats.map((boat) => {
               const isFav = favoriteIds.includes(boat.id);
               return (
@@ -220,68 +362,71 @@ export function HomePageView({
                         alt={boat.title}
                         className="w-full h-full object-cover hover:scale-[1.02] transition-transform duration-200"
                       />
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => onToggleFavorite(boat)}
-                      aria-label={isFav ? `Remove ${boat.cardTitle} from saved` : `Save ${boat.cardTitle}`}
-                      aria-pressed={isFav}
-                      className="absolute top-3 right-3 w-9 h-9 rounded-full bg-light-surface/95 text-light-on-surface hover:text-error flex items-center justify-center shadow-sm transition-colors cursor-pointer"
-                    >
-                      <span
-                        className={`material-symbols-outlined text-title-md ${
-                          isFav ? 'material-symbols-filled text-error' : ''
-                        }`}
-                        aria-hidden="true"
-                      >
-                        favorite
+                      <span className="absolute top-3 left-3 px-3 py-1 rounded-full bg-light-surface text-light-primary text-label-xs">
+                        {boat.badgeLabel}
                       </span>
-                    </button>
-                  </div>
-
-                  <div className="p-5 flex flex-col flex-1 justify-between gap-3">
-                    <div>
-                      <div className="flex items-center justify-between gap-2 text-body-sm text-light-on-surface-variant mb-1.5">
-                        <span>
-                          {boat.badgeLabel} · {boat.locationDisplay} · {boat.durationDisplay}
-                        </span>
-                        <span className="inline-flex items-center gap-1 text-label-md text-light-on-surface tabular-nums">
-                          <span
-                            className="material-symbols-outlined material-symbols-filled text-warning text-title-sm"
-                            aria-hidden="true"
-                          >
-                            star
-                          </span>
-                          {boat.rating.toFixed(1)}
-                        </span>
-                      </div>
-                      <h3
-                        onClick={() => onSelectBoat(boat)}
-                        className="font-title text-title-md text-light-on-surface hover:text-light-primary cursor-pointer transition-colors"
-                      >
-                        {boat.cardTitle}
-                      </h3>
-                      <p className="text-body-sm text-light-on-surface-variant mt-1.5 line-clamp-2">
-                        {boat.description}
-                      </p>
-                    </div>
-
-                    <div className="pt-3 border-t border-light-outline-variant flex items-center justify-between gap-2">
-                      <div>
-                        <span className="text-body-sm text-light-on-surface-variant block">
-                          From
-                        </span>
-                        <span className="font-title text-title-md text-light-primary tabular-nums">
-                          KES {boat.price.toLocaleString()}
-                        </span>
-                      </div>
                       <button
                         type="button"
-                        onClick={() => onSelectBoat(boat)}
-                        className="px-4 py-2 rounded-md bg-light-primary text-light-on-primary hover:bg-light-on-primary-container text-label-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                        onClick={() => onToggleFavorite(boat)}
+                        aria-label={isFav ? `Remove ${boat.cardTitle} from saved` : `Save ${boat.cardTitle}`}
+                        aria-pressed={isFav}
+                        className="absolute top-3 right-3 w-9 h-9 rounded-full bg-light-surface/95 text-light-on-surface hover:text-error flex items-center justify-center shadow-sm transition-colors cursor-pointer"
                       >
-                        View Details
+                        <span
+                          className={`material-symbols-outlined text-title-md ${
+                            isFav ? 'material-symbols-filled text-error' : ''
+                          }`}
+                          aria-hidden="true"
+                        >
+                          favorite
+                        </span>
                       </button>
+                    </div>
+
+                    <div className="p-5 flex flex-col flex-1 justify-between gap-3">
+                      <div>
+                        <div className="flex items-center justify-between gap-2 text-body-sm text-light-on-surface-variant mb-1.5">
+                          <span>
+                            {boat.badgeLabel} · {boat.locationDisplay} · {boat.durationDisplay}
+                          </span>
+                          <span className="inline-flex items-center gap-1 text-label-md text-light-on-surface tabular-nums">
+                            <span
+                              className="material-symbols-outlined material-symbols-filled text-warning text-title-sm"
+                              aria-hidden="true"
+                            >
+                              star
+                            </span>
+                            {boat.rating.toFixed(1)}
+                          </span>
+                        </div>
+                        <h3
+                          onClick={() => onSelectBoat(boat)}
+                          className="font-title text-title-md text-light-on-surface hover:text-light-primary cursor-pointer transition-colors"
+                        >
+                          {boat.cardTitle}
+                        </h3>
+                        <p className="text-body-sm text-light-on-surface-variant mt-1.5 line-clamp-2">
+                          {boat.description}
+                        </p>
+                      </div>
+
+                      <div className="pt-3 border-t border-light-outline-variant flex items-center justify-between gap-2">
+                        <div>
+                          <span className="text-body-sm text-light-on-surface-variant block">
+                            From
+                          </span>
+                          <span className="font-title text-title-md text-light-primary tabular-nums">
+                            KES {boat.price.toLocaleString()}
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => onSelectBoat(boat)}
+                          className="px-4 py-2 rounded-md bg-light-primary text-light-on-primary hover:bg-light-on-primary-container text-label-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                        >
+                          View Details
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </article>
@@ -291,59 +436,226 @@ export function HomePageView({
         </div>
       </section>
 
-      {/* Explore By Coastal Destination */}
-      <section className="py-12 lg:py-16 border-b border-light-outline-variant bg-soft-grey/50">
-        <div className="max-w-7xl mx-auto px-4 lg:px-6 flex flex-col gap-8">
-          <div className="max-w-2xl">
+      {/* Explore the Kenyan Coast (5 Destinations) */}
+      <section id="destinations" className="py-12 lg:py-16 bg-light-surface-container">
+        <div className="max-w-7xl mx-auto px-4 lg:px-6">
+          <div className="mb-8">
             <p className="text-label-md text-light-primary mb-1">
               Five Coastal Hubs
             </p>
             <h2 className="font-headline text-headline-md lg:text-display-md-mobile text-light-on-surface text-balance">
-              Choose Your Departure Coastline
+              Explore the Kenyan Coast
             </h2>
             <p className="text-body-md text-light-on-surface-variant mt-1.5">
-              Select a coastal town to compare piers, reef visibility, dhow crews, and day charters in that region.
+              Five iconic coastal hubs connecting you to boats and local guides.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-6 gap-5">
-            {COASTAL_DESTINATIONS.map((dest, idx) => (
-              <button
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 lg:gap-5">
+            {DESTINATIONS.map((dest) => (
+              <article
                 key={dest.name}
-                type="button"
                 onClick={() => onSelectDestination(dest.name)}
-                className={`group text-left rounded-lg overflow-hidden border border-light-outline-variant bg-light-surface hover:border-light-primary transition-colors flex flex-col cursor-pointer ${
-                  idx < 2 ? 'md:col-span-3' : 'md:col-span-2'
-                }`}
+                className="group relative aspect-[3/4] rounded-lg overflow-hidden text-left cursor-pointer"
               >
-                <div className="aspect-[16/10] w-full overflow-hidden bg-deep-navy">
+                <BoatImage
+                  src={dest.image}
+                  alt={dest.name}
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                />
+                <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-deep-navy via-deep-navy/80 to-transparent" />
+                <div className="absolute bottom-4 left-4 right-4">
+                  <h3 className="font-headline text-headline-sm text-light-on-primary">
+                    {dest.name}
+                  </h3>
+                  <p className="text-body-sm text-light-on-primary/90 mt-0.5">
+                    {dest.boats} boats · {dest.guides} guides
+                  </p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Explore Popular Coastal Experiences (8 Category Tiles) */}
+      <section className="py-12 lg:py-16 bg-light-surface">
+        <div className="max-w-7xl mx-auto px-4 lg:px-6">
+          <div className="mb-8">
+            <p className="text-label-md text-light-primary mb-1">
+              Popular Coastal Experiences
+            </p>
+            <h2 className="font-headline text-headline-md lg:text-display-md-mobile text-light-on-surface text-balance">
+              Explore Popular Coastal Experiences
+            </h2>
+            <p className="text-body-md text-light-on-surface-variant mt-1.5">
+              Choose by ocean activity or guided coastal discovery.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 lg:gap-6">
+            {CATEGORY_TILES.map((tile) => (
+              <article
+                key={tile.title}
+                className="group rounded-lg border border-light-outline-variant overflow-hidden cursor-pointer hover:shadow-md transition-shadow"
+              >
+                <div className="aspect-[4/3] overflow-hidden">
                   <BoatImage
-                    src={dest.image}
-                    alt={dest.alt}
-                    className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-200"
+                    src={tile.image}
+                    alt={tile.title}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                   />
                 </div>
-                <div className="p-4 flex flex-col gap-1 flex-1 justify-between">
-                  <div>
-                    <p className="text-body-sm text-light-primary font-medium">
-                      {dest.subtitle}
-                    </p>
-                    <h3 className="font-headline text-headline-sm text-light-on-surface mt-0.5">
-                      {dest.name}
-                    </h3>
-                    <p className="text-body-sm text-light-on-surface-variant mt-1">
-                      {dest.description}
-                    </p>
-                  </div>
-                  <span className="inline-flex items-center gap-1 text-label-md text-light-primary mt-3">
-                    <span>See {dest.name} departures</span>
-                    <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
-                      arrow_forward
-                    </span>
+                <div className="p-3.5">
+                  <h3 className="font-title text-title-md text-light-on-surface">
+                    {tile.title}
+                  </h3>
+                  <p className="text-body-sm text-light-on-surface-variant">
+                    {tile.subtitle}
+                  </p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* How PwaniGo Works */}
+      <section id="how-it-works" className="py-12 lg:py-16 bg-light-surface">
+        <div className="max-w-7xl mx-auto px-4 lg:px-6">
+          <div className="max-w-2xl mb-10">
+            <p className="text-label-md text-light-primary mb-1">
+              How It Works
+            </p>
+            <h2 className="font-headline text-headline-md lg:text-display-md-mobile text-light-on-surface text-balance">
+              How PwaniGo Works
+            </h2>
+            <p className="text-body-md text-light-on-surface-variant mt-1.5">
+              Request-based booking with direct confirmation from verified local providers.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {HOW_IT_WORKS.map((step) => (
+              <div
+                key={step.step}
+                className="p-6 rounded-lg bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-3"
+              >
+                <div className="w-11 h-11 rounded-md bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+                  <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+                    {step.icon}
                   </span>
                 </div>
-              </button>
+                <h3 className="font-title text-title-md text-light-on-surface">
+                  {step.step}. {step.title}
+                </h3>
+                <p className="text-body-md text-light-on-surface-variant">
+                  {step.description}
+                </p>
+              </div>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Why Book With Us */}
+      <section className="py-12 lg:py-16 bg-light-surface-container-low border-t border-light-outline-variant">
+        <div className="max-w-7xl mx-auto px-4 lg:px-6 flex flex-col gap-12">
+          <div>
+            <p className="text-label-md text-light-primary mb-1">
+              Why Choose PwaniGo
+            </p>
+            <h2 className="font-headline text-headline-md lg:text-display-md-mobile text-light-on-surface text-balance mb-6">
+              Why Book With PwaniGo?
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+              {WHY_BOOK_WITH_US.map((feature) => (
+                <div
+                  key={feature.title}
+                  className="p-4 rounded-lg bg-light-surface border border-light-outline-variant flex items-start gap-3"
+                >
+                  <span
+                    className="material-symbols-outlined text-light-secondary shrink-0"
+                    aria-hidden="true"
+                  >
+                    {feature.icon}
+                  </span>
+                  <div>
+                    <h3 className="font-title text-title-sm text-light-on-surface">
+                      {feature.title}
+                    </h3>
+                    <p className="text-body-sm text-light-on-surface-variant mt-0.5">
+                      {feature.description}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Testimonials */}
+          <div>
+            <h3 className="font-headline text-headline-md text-light-on-surface mb-5">
+              What Travellers Say
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {TESTIMONIALS.map((t) => (
+                <article
+                  key={t.name}
+                  className="p-6 rounded-lg bg-light-surface border border-light-outline-variant flex flex-col justify-between gap-4"
+                >
+                  <div>
+                    <div className="flex items-center gap-1 text-warning mb-3">
+                      {[1, 2, 3, 4, 5].map((i) => (
+                        <span
+                          key={i}
+                          className={`material-symbols-outlined text-title-sm ${
+                            i <= t.rating ? 'material-symbols-filled' : ''
+                          }`}
+                          aria-hidden="true"
+                        >
+                          star
+                        </span>
+                      ))}
+                    </div>
+                    <p className="text-body-md text-light-on-surface">
+                      {t.quote}
+                    </p>
+                  </div>
+                  <div className="pt-3 border-t border-light-outline-variant">
+                    <span className="block font-title text-title-sm text-light-on-surface">
+                      {t.name}
+                    </span>
+                    <span className="text-body-sm text-light-on-surface-variant">
+                      {t.location} · {t.trip}
+                    </span>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Become a Provider Banner */}
+      <section id="become-provider" className="py-12 lg:py-16 bg-light-surface text-light-on-surface border-t border-light-outline-variant">
+        <div className="max-w-7xl mx-auto px-4 lg:px-6 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+          <div className="max-w-2xl">
+            <h2 className="font-headline text-headline-md lg:text-display-md-mobile text-light-on-surface">
+              Operate a Boat or Guide Tours on the Coast?
+            </h2>
+            <p className="text-body-md text-light-on-surface-variant mt-2">
+              Join PwaniGo to reach travellers looking for authentic Kenyan Coast boat excursions and local guided tours. Manage requests, availability, and earnings in one place.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-3 shrink-0">
+            <button
+              type="button"
+              onClick={() => onOpenModal('provider')}
+              className="px-6 py-3.5 rounded-md bg-light-primary text-light-on-primary hover:bg-light-on-primary-container text-label-lg transition-colors"
+            >
+              Become a Provider
+            </button>
           </div>
         </div>
       </section>
@@ -597,5 +909,3 @@ const FAQS: {
       'PwaniGo operates across Diani, Watamu, Kilifi, Mombasa, and Lamu \u2014 including Kisite Marine Park, Wasini, Shela Channel, and deep-sea sport fishing charters.',
   },
 ];
-
-

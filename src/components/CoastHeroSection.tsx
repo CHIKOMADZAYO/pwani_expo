@@ -175,7 +175,7 @@ export function CoastHeroSection({
       />
 
       {/* Foreground Content */}
-      <div className="relative z-10 max-w-7xl mx-auto px-4 lg:px-6 pt-8 pb-8 lg:pt-12 lg:pb-10 flex flex-col gap-6">
+      <div className="relative z-10 max-w-7xl mx-auto px-4 lg:px-6 pt-20 pb-20 lg:pt-28 lg:pb-24 flex flex-col gap-6">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="max-w-2xl">
             <nav
