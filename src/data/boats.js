@@ -1,72 +1,7 @@
-export type DestinationName = 'Diani' | 'Watamu' | 'Kilifi' | 'Mombasa' | 'Lamu';
-export type BoatCategory = 'Dhow' | 'Motorboat' | 'Glass-Bottom' | 'Fishing';
-export type ExperienceCategory = 'Sunset Cruise' | 'Snorkelling' | 'Private Trip' | 'Fishing';
-export type DurationCategory = 'half' | 'full';
-
-export interface BoatReview {
-  id: string;
-  author: string;
-  rating: string;
-  comment: string;
-}
-
-export interface DepartureSlot {
-  value: string;
-  label: string;
-}
-
-export interface BoatListing {
-  id: string;
-  title: string;
-  cardTitle: string;
-  badgeLabel: string;
-  destination: DestinationName;
-  locationDisplay: string;
-  durationDisplay: string;
-  durationDetail: string;
-  durationCategory: DurationCategory;
-  boatType: BoatCategory;
-  boatSpecType: string;
-  experienceType: ExperienceCategory;
-  experienceCardLabel: string;
-  price: number;
-  maxCapacity: number;
-  rating: number;
-  reviewCount: number;
-  departurePier: string;
-  coordinates: {
-    lat: number;
-    lng: number;
-  };
-  image: string;
-  gallery: {
-    url: string;
-    alt: string;
-  }[];
-  description: string;
-  includedServices: string[];
-  excludedItems: string[];
-  safetyNote: string;
-  operator: {
-    name: string;
-    rating: number;
-    boatsCount: number;
-  };
-  departureSlots: DepartureSlot[];
-  reviews: BoatReview[];
-}
-
-export interface CoastalGuide {
-  id: string;
-  name: string;
-  destination: DestinationName;
-  specialty: string;
-  languages: string;
-  ratePerDay: number;
-  rating: number;
-  tripsCompleted: number;
-  image: string;
-}
+const DestinationNames = ['Diani', 'Watamu', 'Kilifi', 'Mombasa', 'Lamu'];
+const BoatCategories = ['Dhow', 'Motorboat', 'Glass-Bottom', 'Fishing'];
+const ExperienceCategories = ['Sunset Cruise', 'Snorkelling', 'Private Trip', 'Fishing'];
+const DurationCategories = ['half', 'full'];
 
 const IMG_SUNSET_DHOW = '/src/assets/images/boat_sunset_dhow_1796504774109.jpg';
 const IMG_PRIVATE_CHARTER = '/src/assets/images/boat_private_charter_1796504774378.jpg';
@@ -77,7 +12,7 @@ const IMG_LAMU_DHOW = '/src/assets/images/boat_lamu_dhow_1796504775601.jpg';
 
 export const HERO_BACKDROP_IMAGE = IMG_SUNSET_DHOW;
 
-export const INITIAL_BOATS: BoatListing[] = [
+export const INITIAL_BOATS = [
   {
     id: 'bahari-breeze-dhow',
     title: 'Bahari Breeze Dhow Sunset Cruise',
@@ -451,7 +386,7 @@ export const INITIAL_BOATS: BoatListing[] = [
   },
 ];
 
-export const EXTRA_BOATS: BoatListing[] = [
+export const EXTRA_BOATS = [
   {
     id: 'kisite-dolphin-speed',
     title: 'Kisite Dolphin & Sandbank Speedboat',
@@ -637,7 +572,7 @@ export const EXTRA_BOATS: BoatListing[] = [
   },
 ];
 
-export const COASTAL_GUIDES: CoastalGuide[] = [
+export const COASTAL_GUIDES = [
   {
     id: 'guide-1',
     name: 'Salim Bakari',

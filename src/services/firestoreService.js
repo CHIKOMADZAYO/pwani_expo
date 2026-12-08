@@ -1,4 +1,3 @@
-import { User } from 'firebase/auth';
 import {
   collection,
   deleteDoc,
@@ -12,68 +11,36 @@ import {
   updateDoc,
   where,
 } from 'firebase/firestore';
-import { DestinationName } from '../data/boats';
 import { db, handleFirestoreError, OperationType } from '../firebase';
 
-export interface StoredBooking {
-  id: string;
-  reference: string;
-  userId: string;
-  boatId: string;
-  boatTitle: string;
-  location: string;
-  date: string;
-  departureTime: string;
-  guests: number;
-  totalPrice: number;
-  depositAmount: number;
-  paymentMethod: 'mpesa_deposit' | 'pay_at_pier';
-  paymentStatus: 'pending_payment_verification' | 'pending_pier_payment';
-  guestName: string;
-  guestPhone: string;
-  guestEmail: string;
-  notes?: string;
-  captainMessage?: string;
-  operatorName: string;
-  status: 'requested' | 'confirmed' | 'cancelled';
-  createdAtMs: number;
-}
-
-export async function ensureUserProfile(user: User): Promise<void> {
+function ensureUserProfile(user) {
   const path = `users/${user.uid}`;
-  try {
-    const displayName = (user.displayName || user.email?.split('@')[0] || 'Coastal Traveller').slice(0, 100);
-    const email = (user.email || 'traveller@pwanigo.co.ke').slice(0, 160);
-    await setDoc(
-      doc(db, 'users', user.uid),
-      {
-        uid: user.uid,
-        displayName,
-        email,
-        createdAt: serverTimestamp(),
-      },
-      { merge: false }
-    );
-  } catch (error) {
-    // If profile already exists, update only displayName and email
+  const displayName = (user.displayName || (user.email || '').split('@')[0] || 'Coastal Traveller').slice(0, 100);
+  const email = (user.email || 'traveller@pwanigo.co.ke').slice(0, 160);
+  return setDoc(
+    doc(db, 'users', user.uid),
+    {
+      uid: user.uid,
+      displayName,
+      email,
+      createdAt: serverTimestamp(),
+    },
+    { merge: false }
+  ).catch((error) => {
     try {
-      const displayName = (user.displayName || user.email?.split('@')[0] || 'Coastal Traveller').slice(0, 100);
+      const displayName = (user.displayName || (user.email || '').split('@')[0] || 'Coastal Traveller').slice(0, 100);
       const email = (user.email || 'traveller@pwanigo.co.ke').slice(0, 160);
-      await updateDoc(doc(db, 'users', user.uid), {
+      return updateDoc(doc(db, 'users', user.uid), {
         displayName,
         email,
       });
     } catch {
       handleFirestoreError(error, OperationType.WRITE, path);
     }
-  }
+  });
 }
 
-export function subscribeUserBookings(
-  uid: string,
-  onData: (bookings: StoredBooking[]) => void,
-  onError?: (err: unknown) => void
-) {
+function subscribeUserBookings(uid, onData, onError) {
   const path = 'bookings';
   const q = query(
     collection(db, path),
@@ -83,7 +50,7 @@ export function subscribeUserBookings(
   return onSnapshot(
     q,
     (snapshot) => {
-      const list: StoredBooking[] = snapshot.docs.map((d) => {
+      const list = snapshot.docs.map((d) => {
         const data = d.data();
         const ts = data.createdAt instanceof Timestamp ? data.createdAt.toMillis() : Date.now();
         return {
@@ -130,11 +97,7 @@ export function subscribeUserBookings(
   );
 }
 
-export function subscribeUserFavorites(
-  uid: string,
-  onData: (boatIds: string[]) => void,
-  onError?: (err: unknown) => void
-) {
+function subscribeUserFavorites(uid, onData, onError) {
   const path = `users/${uid}/favorites`;
   const q = query(collection(db, path), limit(50));
   return onSnapshot(
@@ -149,12 +112,7 @@ export function subscribeUserFavorites(
   );
 }
 
-export async function toggleFavoriteBoat(
-  uid: string,
-  boatId: string,
-  boatTitle: string,
-  isCurrentlyFavorite: boolean
-): Promise<void> {
+async function toggleFavoriteBoat(uid, boatId, boatTitle, isCurrentlyFavorite) {
   const path = `users/${uid}/favorites/${boatId}`;
   try {
     const ref = doc(db, 'users', uid, 'favorites', boatId);
@@ -173,31 +131,11 @@ export async function toggleFavoriteBoat(
   }
 }
 
-export interface CreateBookingPayload {
-  userId: string;
-  reference: string;
-  boatId: string;
-  boatTitle: string;
-  location: string;
-  date: string;
-  departureTime: string;
-  guests: number;
-  totalPrice: number;
-  depositAmount: number;
-  paymentMethod: 'mpesa_deposit' | 'pay_at_pier';
-  paymentStatus: 'pending_payment_verification' | 'pending_pier_payment';
-  guestName: string;
-  guestPhone: string;
-  guestEmail: string;
-  notes?: string;
-  operatorName: string;
-}
-
-export async function createBookingRecord(payload: CreateBookingPayload): Promise<void> {
+async function createBookingRecord(payload) {
   const docId = `${payload.reference}_${Date.now()}`;
   const path = `bookings/${docId}`;
   try {
-    const data: Record<string, unknown> = {
+    const data = {
       reference: payload.reference.slice(0, 24),
       userId: payload.userId,
       boatId: payload.boatId.slice(0, 80),
@@ -226,10 +164,7 @@ export async function createBookingRecord(payload: CreateBookingPayload): Promis
   }
 }
 
-export async function sendCaptainMessage(
-  bookingId: string,
-  message: string
-): Promise<void> {
+async function sendCaptainMessage(bookingId, message) {
   const path = `bookings/${bookingId}`;
   try {
     await updateDoc(doc(db, 'bookings', bookingId), {
@@ -240,7 +175,7 @@ export async function sendCaptainMessage(
   }
 }
 
-export async function cancelBookingRecord(bookingId: string): Promise<void> {
+async function cancelBookingRecord(bookingId) {
   const path = `bookings/${bookingId}`;
   try {
     await updateDoc(doc(db, 'bookings', bookingId), {
@@ -251,12 +186,7 @@ export async function cancelBookingRecord(bookingId: string): Promise<void> {
   }
 }
 
-export async function submitProviderApplication(
-  userId: string,
-  businessName: string,
-  location: DestinationName,
-  contactInfo: string
-): Promise<void> {
+async function submitProviderApplication(userId, businessName, location, contactInfo) {
   const docId = `prov_${userId}_${Date.now()}`;
   const path = `providerApplications/${docId}`;
   try {
@@ -273,12 +203,7 @@ export async function submitProviderApplication(
   }
 }
 
-export async function submitGuideInquiry(
-  userId: string,
-  guideId: string,
-  guideName: string,
-  destination: DestinationName
-): Promise<void> {
+async function submitGuideInquiry(userId, guideId, guideName, destination) {
   const docId = `guide_${userId}_${guideId}_${Date.now()}`;
   const path = `guideInquiries/${docId}`;
   try {
@@ -294,3 +219,15 @@ export async function submitGuideInquiry(
     handleFirestoreError(error, OperationType.CREATE, path);
   }
 }
+
+export {
+  ensureUserProfile,
+  subscribeUserBookings,
+  subscribeUserFavorites,
+  toggleFavoriteBoat,
+  createBookingRecord,
+  sendCaptainMessage,
+  cancelBookingRecord,
+  submitProviderApplication,
+  submitGuideInquiry,
+};

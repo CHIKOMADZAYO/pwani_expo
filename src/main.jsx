@@ -1,14 +1,14 @@
 import { createRoot } from 'react-dom/client';
-import App from './App.tsx';
-import { ErrorBoundary } from './components/ErrorBoundary.tsx';
+import App from './App.jsx';
+import { ErrorBoundary } from './components/ErrorBoundary.jsx';
 import './index.css';
 
-(window as unknown as { gm_authFailure?: () => void }).gm_authFailure = () => {
+window.gm_authFailure = () => {
   window.dispatchEvent(new CustomEvent('gmp-quota-exceeded'));
 };
 
 const origError = console.error;
-console.error = (...args: unknown[]) => {
+console.error = (...args) => {
   origError.apply(console, args);
   const msg = args.map((a) => String(a)).join(' ');
   if (msg.includes('OverQuotaMapError') || msg.includes('QuotaExceededError')) {
@@ -16,7 +16,7 @@ console.error = (...args: unknown[]) => {
   }
 };
 
-createRoot(document.getElementById('root')!).render(
+createRoot(document.getElementById('root')).render(
   <ErrorBoundary>
     <App />
   </ErrorBoundary>

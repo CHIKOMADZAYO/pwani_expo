@@ -1,41 +1,29 @@
-import { onAuthStateChanged, User } from 'firebase/auth';
+import { onAuthStateChanged } from 'firebase/auth';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { AboutPageView } from './components/AboutPageView';
-import {
-  BoatDetailsView,
-  BookingSelection,
-} from './components/BoatDetailsView';
+import { AboutPageView } from './components/AboutPageView.jsx';
+import { BoatDetailsView } from './components/BoatDetailsView.jsx';
 import {
   BoatDiscoveryView,
-  FilterState,
-  SortMode,
-  ViewMode,
-} from './components/BoatDiscoveryView';
-import { BookingModal } from './components/BookingModal';
-import { ContactPageView } from './components/ContactPageView';
-import { Footer } from './components/Footer';
-import { HomePageView } from './components/HomePageView';
-import { InfoModals } from './components/InfoModals';
-import { ActiveModalType, Navbar, PageView } from './components/Navbar';
-import {
-  BoatListing,
-  DestinationName,
-  EXTRA_BOATS,
-  INITIAL_BOATS,
-} from './data/boats';
-import { auth, signOutUser, getGoogleRedirectResult } from './firebase';
+} from './components/BoatDiscoveryView.jsx';
+import { BookingModal } from './components/BookingModal.jsx';
+import { ContactPageView } from './components/ContactPageView.jsx';
+import { Footer } from './components/Footer.jsx';
+import { HomePageView } from './components/HomePageView.jsx';
+import { InfoModals } from './components/InfoModals.jsx';
+import { Navbar } from './components/Navbar.jsx';
+import { EXTRA_BOATS, INITIAL_BOATS } from './data/boats.js';
+import { auth, signOutUser, getGoogleRedirectResult } from './firebase.js';
 import {
   ensureUserProfile,
-  StoredBooking,
   subscribeUserBookings,
   subscribeUserFavorites,
   toggleFavoriteBoat,
-} from './services/firestoreService';
+} from './services/firestoreService.js';
 
 const ALL_KNOWN_BOATS = [...INITIAL_BOATS, ...EXTRA_BOATS];
-const VALID_DESTINATIONS: DestinationName[] = ['Diani', 'Watamu', 'Kilifi', 'Mombasa', 'Lamu'];
+const VALID_DESTINATIONS = ['Diani', 'Watamu', 'Kilifi', 'Mombasa', 'Lamu'];
 
-const DEFAULT_FILTERS: FilterState = {
+const DEFAULT_FILTERS = {
   keyword: '',
   destination: 'all',
   tripDate: '2026-12-18',
@@ -47,15 +35,10 @@ const DEFAULT_FILTERS: FilterState = {
   favoritesOnly: false,
 };
 
-function parseInitialUrlState(): {
-  view: PageView;
-  boat: BoatListing;
-  dest: 'all' | DestinationName;
-  needsExtra: boolean;
-} {
+function parseInitialUrlState() {
   const params = new URLSearchParams(window.location.search);
   const boatParam = params.get('boat');
-  const destParam = params.get('dest') as DestinationName | null;
+  const destParam = params.get('dest');
   const pageParam = params.get('page');
 
   const matchedBoat = boatParam
@@ -67,7 +50,7 @@ function parseInitialUrlState(): {
   const validDest =
     destParam && VALID_DESTINATIONS.includes(destParam) ? destParam : 'all';
 
-  let view: PageView = 'home';
+  let view = 'home';
   if (matchedBoat) {
     view = 'details';
   } else if (pageParam === 'explore' || validDest !== 'all') {
@@ -89,33 +72,31 @@ function parseInitialUrlState(): {
 export default function App() {
   const initialUrl = useMemo(() => parseInitialUrlState(), []);
 
-  const [currentView, setCurrentView] = useState<PageView>(initialUrl.view);
-  const [selectedBoat, setSelectedBoat] = useState<BoatListing>(initialUrl.boat);
-  const [filters, setFilters] = useState<FilterState>({
+  const [currentView, setCurrentView] = useState(initialUrl.view);
+  const [selectedBoat, setSelectedBoat] = useState(initialUrl.boat);
+  const [filters, setFilters] = useState({
     ...DEFAULT_FILTERS,
     destination: initialUrl.dest,
   });
-  const [sortMode, setSortMode] = useState<SortMode>('recommended');
-  const [viewMode, setViewMode] = useState<ViewMode>('grid');
+  const [sortMode, setSortMode] = useState('recommended');
+  const [viewMode, setViewMode] = useState('grid');
   const [extraLoaded, setExtraLoaded] = useState(initialUrl.needsExtra);
 
-  const [activeModal, setActiveModal] = useState<ActiveModalType>(null);
-  const [pendingBooking, setPendingBooking] = useState<BookingSelection | null>(null);
+  const [activeModal, setActiveModal] = useState(null);
+  const [pendingBooking, setPendingBooking] = useState(null);
 
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState(null);
   const [authReady, setAuthReady] = useState(false);
-  const [bookings, setBookings] = useState<StoredBooking[]>([]);
-  const [favoriteIds, setFavoriteIds] = useState<string[]>([]);
+  const [bookings, setBookings] = useState([]);
+  const [favoriteIds, setFavoriteIds] = useState([]);
   const [quotaExceeded, setQuotaExceeded] = useState(false);
 
-  // Google Maps quota listener
   useEffect(() => {
     const onQuota = () => setQuotaExceeded(true);
     window.addEventListener('gmp-quota-exceeded', onQuota);
     return () => window.removeEventListener('gmp-quota-exceeded', onQuota);
   }, []);
 
-  // Complete any pending Google redirect sign-in
   useEffect(() => {
     let cancelled = false;
     (async () => {
@@ -128,10 +109,9 @@ export default function App() {
     return () => { cancelled = true; };
   }, []);
 
-  // Firebase Auth listener
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
-      const verifiedUser = firebaseUser?.emailVerified ? firebaseUser : null;
+      const verifiedUser = firebaseUser && firebaseUser.emailVerified ? firebaseUser : null;
       setUser(verifiedUser);
       setAuthReady(true);
       if (verifiedUser) {
@@ -144,8 +124,7 @@ export default function App() {
     return unsubscribe;
   }, []);
 
-  // Firestore real-time bookings & favourites sync when authenticated
-  const uid = user?.uid ?? null;
+  const uid = user ? user.uid : null;
   useEffect(() => {
     if (!authReady || !uid) return;
     const unsubBookings = subscribeUserBookings(uid, setBookings);
@@ -156,9 +135,8 @@ export default function App() {
     };
   }, [authReady, uid]);
 
-  // Browser Back/Forward URL synchronization
   const pushUrlState = useCallback(
-    (view: PageView, boatId?: string, dest?: 'all' | DestinationName) => {
+    (view, boatId, dest) => {
       const params = new URLSearchParams();
       if (view === 'details' && boatId) {
         params.set('boat', boatId);
@@ -240,7 +218,7 @@ export default function App() {
     return filtered;
   }, [catalog, filters, sortMode, favoriteIds]);
 
-  const handleOpenBoatDetails = (boat: BoatListing) => {
+  const handleOpenBoatDetails = (boat) => {
     setSelectedBoat(boat);
     setCurrentView('details');
     pushUrlState('details', boat.id);
@@ -271,11 +249,7 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleHomeSearchExplore = (params: {
-    keyword: string;
-    destination: 'all' | DestinationName;
-    tripDate: string;
-  }) => {
+  const handleHomeSearchExplore = (params) => {
     setFilters((prev) => ({
       ...prev,
       keyword: params.keyword,
@@ -287,14 +261,14 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleFiltersChange = (next: FilterState) => {
+  const handleFiltersChange = (next) => {
     setFilters(next);
     if (next.destination !== filters.destination && currentView === 'discovery') {
       pushUrlState('discovery', undefined, next.destination);
     }
   };
 
-  const handleSelectDestination = (dest: DestinationName) => {
+  const handleSelectDestination = (dest) => {
     setFilters((prev) => ({ ...prev, destination: dest }));
     setCurrentView('discovery');
     pushUrlState('discovery', undefined, dest);
@@ -307,7 +281,7 @@ export default function App() {
     pushUrlState('discovery', undefined, 'all');
   };
 
-  const handleToggleFavorite = async (boat: BoatListing) => {
+  const handleToggleFavorite = async (boat) => {
     if (!user) {
       setActiveModal('auth');
       return;

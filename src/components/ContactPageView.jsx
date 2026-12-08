@@ -1,18 +1,6 @@
 import { FormEvent, useState } from 'react';
-import { DestinationName } from '../data/boats';
 
-interface ContactPageViewProps {
-  onGoHome: () => void;
-  onGoExplore: () => void;
-  onSelectDestination: (dest: DestinationName) => void;
-}
-
-const PIER_DESKS: {
-  hub: DestinationName;
-  pier: string;
-  hours: string;
-  phone: string;
-}[] = [
+const PIER_DESKS = [
   {
     hub: 'Diani',
     pier: 'Diani South Pier & Shimoni Jetty',
@@ -45,21 +33,17 @@ const PIER_DESKS: {
   },
 ];
 
-export function ContactPageView({
-  onGoHome,
-  onGoExplore,
-  onSelectDestination,
-}: ContactPageViewProps) {
+export function ContactPageView({ onGoHome, onGoExplore, onSelectDestination }) {
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [topic, setTopic] = useState('Charter & Group Booking');
-  const [destination, setDestination] = useState<'General' | DestinationName>('General');
+  const [destination, setDestination] = useState('General');
   const [message, setMessage] = useState('');
-  const [error, setError] = useState<string | null>(null);
-  const [submittedRef, setSubmittedRef] = useState<string | null>(null);
+  const [error, setError] = useState(null);
+  const [submittedRef, setSubmittedRef] = useState(null);
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
     const trimmedName = fullName.trim();
     const trimmedEmail = email.trim();
@@ -93,7 +77,6 @@ export function ContactPageView({
 
   return (
     <main className="flex-1 bg-light-surface">
-      {/* Page Header */}
       <section className="border-b border-light-outline-variant py-10 lg:py-14 bg-soft-grey/50">
         <div className="max-w-7xl mx-auto px-4 lg:px-6 flex flex-col gap-4">
           <nav
@@ -125,10 +108,8 @@ export function ContactPageView({
         </div>
       </section>
 
-      {/* Main Contact Form & Pier Desks */}
       <section className="py-12 lg:py-16">
         <div className="max-w-7xl mx-auto px-4 lg:px-6 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-          {/* Contact Form */}
           <div className="lg:col-span-7 bg-light-surface rounded-lg border border-light-outline-variant p-6 lg:p-8">
             <h2 className="font-headline text-headline-sm text-light-on-surface mb-1">
               Send a Coastal Inquiry
@@ -263,9 +244,7 @@ export function ContactPageView({
                     <select
                       id="contact-dest"
                       value={destination}
-                      onChange={(e) =>
-                        setDestination(e.target.value as 'General' | DestinationName)
-                      }
+                      onChange={(e) => setDestination(e.target.value)}
                       className="w-full rounded-md border border-light-outline-variant bg-light-surface px-3.5 py-2.5 text-body-md text-light-on-surface focus:outline-none focus:border-light-primary"
                     >
                       <option value="General">All Coast / General</option>
@@ -312,7 +291,6 @@ export function ContactPageView({
             )}
           </div>
 
-          {/* Direct Contact & Regional Pier Desks */}
           <aside className="lg:col-span-5 flex flex-col gap-6">
             <div className="p-6 rounded-lg border border-light-outline-variant bg-soft-grey/50 flex flex-col gap-4">
               <h2 className="font-headline text-headline-sm text-light-on-surface">

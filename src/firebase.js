@@ -1,6 +1,5 @@
 import { initializeApp } from 'firebase/app';
 import {
-  User,
   getAuth,
   GoogleAuthProvider,
   signInWithRedirect,
@@ -26,7 +25,7 @@ export async function getGoogleRedirectResult() {
   return getRedirectResult(auth);
 }
 
-export async function signUpWithEmail(email: string, password: string): Promise<void> {
+export async function signUpWithEmail(email, password) {
   const { user } = await createUserWithEmailAndPassword(auth, email.trim(), password);
   try {
     await sendVerificationEmail(user);
@@ -37,11 +36,11 @@ export async function signUpWithEmail(email: string, password: string): Promise<
   await signOut(auth);
 }
 
-export async function sendVerificationEmail(user: User): Promise<void> {
+export async function sendVerificationEmail(user) {
   await sendEmailVerification(user);
 }
 
-export async function signInWithEmail(email: string, password: string) {
+export async function signInWithEmail(email, password) {
   return signInWithEmailAndPassword(auth, email.trim(), password);
 }
 
@@ -49,50 +48,31 @@ export async function signOutUser() {
   return signOut(auth);
 }
 
-export enum OperationType {
-  CREATE = 'create',
-  UPDATE = 'update',
-  DELETE = 'delete',
-  LIST = 'list',
-  GET = 'get',
-  WRITE = 'write',
-}
+export const OperationType = {
+  CREATE: 'create',
+  UPDATE: 'update',
+  DELETE: 'delete',
+  LIST: 'list',
+  GET: 'get',
+  WRITE: 'write',
+};
 
-export interface FirestoreErrorInfo {
-  error: string;
-  operationType: OperationType;
-  path: string | null;
-  authInfo: {
-    userId?: string | null;
-    email?: string | null;
-    emailVerified?: boolean | null;
-    isAnonymous?: boolean | null;
-    tenantId?: string | null;
-    providerInfo?: {
-      providerId?: string | null;
-      email?: string | null;
-    }[];
-  };
-}
-
-export function handleFirestoreError(
-  error: unknown,
-  operationType: OperationType,
-  path: string | null
-): never {
-  const errInfo: FirestoreErrorInfo = {
+export function handleFirestoreError(error, operationType, path) {
+  const errInfo = {
     error: error instanceof Error ? error.message : String(error),
     authInfo: {
-      userId: auth.currentUser?.uid,
-      email: auth.currentUser?.email,
-      emailVerified: auth.currentUser?.emailVerified,
-      isAnonymous: auth.currentUser?.isAnonymous,
-      tenantId: auth.currentUser?.tenantId,
+      userId: auth.currentUser ? auth.currentUser.uid : null,
+      email: auth.currentUser ? auth.currentUser.email : null,
+      emailVerified: auth.currentUser ? auth.currentUser.emailVerified : null,
+      isAnonymous: auth.currentUser ? auth.currentUser.isAnonymous : null,
+      tenantId: auth.currentUser ? auth.currentUser.tenantId : null,
       providerInfo:
-        auth.currentUser?.providerData?.map((provider) => ({
-          providerId: provider.providerId,
-          email: provider.email,
-        })) || [],
+        auth.currentUser && auth.currentUser.providerData
+          ? auth.currentUser.providerData.map((provider) => ({
+              providerId: provider.providerId,
+              email: provider.email,
+            }))
+          : [],
     },
     operationType,
     path,

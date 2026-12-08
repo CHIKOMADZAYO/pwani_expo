@@ -1,22 +1,8 @@
-import { BoatImage } from './BoatImage';
-import { ActiveModalType } from './Navbar';
+import { BoatImage } from './BoatImage.jsx';
 
-interface AboutPageViewProps {
-  onGoHome: () => void;
-  onGoExplore: () => void;
-  onGoContact: () => void;
-  onOpenModal: (modal: ActiveModalType) => void;
-}
-
-export function AboutPageView({
-  onGoHome,
-  onGoExplore,
-  onGoContact,
-  onOpenModal,
-}: AboutPageViewProps) {
+export function AboutPageView({ onGoHome, onGoExplore, onGoContact, onOpenModal }) {
   return (
     <main className="flex-1 bg-light-surface">
-      {/* Page Intro */}
       <section className="border-b border-light-outline-variant py-10 lg:py-14 bg-soft-grey/50">
         <div className="max-w-7xl mx-auto px-4 lg:px-6 flex flex-col gap-4">
           <nav
@@ -48,7 +34,6 @@ export function AboutPageView({
         </div>
       </section>
 
-      {/* Leveling Access in Coastal Tourism */}
       <section className="py-12 lg:py-16 border-b border-light-outline-variant">
         <div className="max-w-7xl mx-auto px-4 lg:px-6 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch">
           <div className="lg:col-span-6 flex flex-col justify-center gap-5">
@@ -98,7 +83,6 @@ export function AboutPageView({
         </div>
       </section>
 
-      {/* Two Core Ways Community Enterprises Are Recognized */}
       <section className="py-12 lg:py-16 border-b border-light-outline-variant bg-light-surface">
         <div className="max-w-7xl mx-auto px-4 lg:px-6 flex flex-col gap-8">
           <div className="max-w-2xl">
@@ -166,7 +150,6 @@ export function AboutPageView({
         </div>
       </section>
 
-      {/* Operating Principles */}
       <section className="py-12 lg:py-16 border-b border-light-outline-variant bg-soft-grey/40">
         <div className="max-w-7xl mx-auto px-4 lg:px-6 flex flex-col gap-8">
           <div className="max-w-2xl">
@@ -230,7 +213,6 @@ export function AboutPageView({
         </div>
       </section>
 
-      {/* CTA Strip */}
       <section className="py-12 bg-light-surface">
         <div className="max-w-7xl mx-auto px-4 lg:px-6 flex flex-col md:flex-row md:items-center justify-between gap-6 p-6 lg:p-8 rounded-lg border border-light-outline-variant bg-soft-grey/50">
           <div className="max-w-xl">

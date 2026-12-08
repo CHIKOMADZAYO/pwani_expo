@@ -1,28 +1,9 @@
 import { FormEvent, useState } from 'react';
 import {
-  BoatListing,
-  DestinationName,
   INITIAL_BOATS,
-} from '../data/boats';
-import { BoatImage } from './BoatImage';
-import { CoastHeroSection } from './CoastHeroSection';
-import { ActiveModalType } from './Navbar';
-
-interface HomePageViewProps {
-  favoriteIds: string[];
-  onToggleFavorite: (boat: BoatListing) => void;
-  onSelectBoat: (boat: BoatListing) => void;
-  onSearchExplore: (params: {
-    keyword: string;
-    destination: 'all' | DestinationName;
-    tripDate: string;
-  }) => void;
-  onSelectDestination: (dest: DestinationName) => void;
-  onGoExplore: () => void;
-  onGoAbout: () => void;
-  onGoContact: () => void;
-  onOpenModal: (modal: ActiveModalType) => void;
-}
+} from '../data/boats.js';
+import { BoatImage } from './BoatImage.jsx';
+import { CoastHeroSection } from './CoastHeroSection.jsx';
 
 const FEATURED_BOAT_IDS = [
   'bahari-breeze-dhow',
@@ -30,12 +11,7 @@ const FEATURED_BOAT_IDS = [
   'lamu-shela-dhow',
 ];
 
-const DESTINATIONS: {
-  name: DestinationName;
-  image: string;
-  boats: number;
-  guides: number;
-}[] = [
+const DESTINATIONS = [
   {
     name: 'Mombasa',
     image: '/src/assets/images/boat_mombasa_glass_1796504775665.jpg',
@@ -68,11 +44,7 @@ const DESTINATIONS: {
   },
 ];
 
-const CATEGORY_TILES: {
-  title: string;
-  subtitle: string;
-  image: string;
-}[] = [
+const CATEGORY_TILES = [
   {
     title: 'Dhow Cruises',
     subtitle: 'Boat Experience',
@@ -115,12 +87,7 @@ const CATEGORY_TILES: {
   },
 ];
 
-const HOW_IT_WORKS: {
-  step: number;
-  icon: string;
-  title: string;
-  description: string;
-}[] = [
+const HOW_IT_WORKS = [
   {
     step: 1,
     icon: 'travel_explore',
@@ -151,11 +118,7 @@ const HOW_IT_WORKS: {
   },
 ];
 
-const WHY_BOOK_WITH_US: {
-  icon: string;
-  title: string;
-  description: string;
-}[] = [
+const WHY_BOOK_WITH_US = [
   {
     icon: 'verified_user',
     title: 'Verified providers',
@@ -183,13 +146,7 @@ const WHY_BOOK_WITH_US: {
   },
 ];
 
-const TESTIMONIALS: {
-  name: string;
-  location: string;
-  trip: string;
-  rating: number;
-  quote: string;
-}[] = [
+const TESTIMONIALS = [
   {
     name: 'Wanjiku Mwangi',
     location: 'Nairobi',
@@ -216,6 +173,86 @@ const TESTIMONIALS: {
   },
 ];
 
+const PARTNERS = [
+  {
+    name: 'Kenya Maritime Authority',
+    logo: '/src/assets/images/kma.jpg',
+  },
+  {
+    name: 'Kenya Coast Tourist Association',
+    logo: '/src/assets/images/tra.jpg',
+  },
+  {
+    name: 'Kenya Wildlife Service',
+    logo: '/src/assets/images/tra.jpg',
+  },
+  {
+    name: 'Kenya Ferry Services',
+    logo: '/src/assets/images/tra.jpg',
+  },
+  {
+    name: 'Mombasa County Government',
+    logo: '/src/assets/images/msa.jpg',
+  },
+  {
+    name: 'Kilifi County Government',
+    logo: '/src/assets/images/klf.png',
+  },
+  {
+    name: 'Kwale County Government',
+    logo: '/src/assets/images/kwl.png',
+  },
+  {
+    name: 'Lamu County Government',
+    logo: '/src/assets/images/lm.jpg',
+  },
+  {
+    name: 'Kenya Tourism Board',
+    logo: '/src/assets/images/tra.jpg',
+  },
+  {
+    name: 'Beach Management Units',
+    logo: '/src/assets/images/tra.jpg',
+  },
+  {
+    name: 'M-Pesa / Safaricom',
+    logo: '/src/assets/images/tra.jpg',
+  },
+];
+
+const FAQS = [
+  {
+    question: 'How do I book a boat?',
+    answer:
+      'Select a destination, browse verified boats, pick your trip date, and confirm with a 20% M-Pesa deposit. The captain will confirm your pickup pier and time within 24 hours.',
+  },
+  {
+    question: 'Is it safe to book through PwaniGo?',
+    answer:
+      'Yes. All boat captains are verified and licensed, life vests are provided for adults and children, and VHF marine radios are onboard. Every booking includes passenger accident insurance.',
+  },
+  {
+    question: 'What payment methods are accepted?',
+    answer:
+      'We accept M-Pesa mobile money for the 20% instant deposit. The remaining balance is paid directly to the captain at the pier in cash or M-Pesa before departure.',
+  },
+  {
+    question: 'Can I cancel or modify my booking?',
+    answer:
+      'Yes. You can cancel or request changes from the My Trips page. Deposits are refundable if you cancel at least 48 hours before departure, subject to the captain\u2019s cancellation policy.',
+  },
+  {
+    question: 'Do I need an account to book?',
+    answer:
+      'No account is required to browse boats. You only need to sign in with Google or email to save bookings, message your captain, and track trips across devices.',
+  },
+  {
+    question: 'Which coasts and destinations do you cover?',
+    answer:
+      'PwaniGo operates across Diani, Watamu, Kilifi, Mombasa, and Lamu \u2014 including Kisite Marine Park, Wasini, Shela Channel, and deep-sea sport fishing charters.',
+  },
+];
+
 export function HomePageView({
   favoriteIds,
   onToggleFavorite,
@@ -226,23 +263,22 @@ export function HomePageView({
   onGoAbout,
   onGoContact,
   onOpenModal,
-}: HomePageViewProps) {
+}) {
   const [keyword, setKeyword] = useState('');
-  const [destination, setDestination] = useState<'all' | DestinationName>('all');
+  const [destination, setDestination] = useState('all');
   const [tripDate, setTripDate] = useState('2026-12-18');
 
   const featuredBoats = INITIAL_BOATS.filter((b) =>
     FEATURED_BOAT_IDS.includes(b.id)
   );
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
     onSearchExplore({ keyword, destination, tripDate });
   };
 
   return (
     <main className="flex-1 bg-light-surface">
-      {/* Full-Bleed Coastal Background Video Hero + Quick Search */}
       <CoastHeroSection
         onResetFilters={onGoExplore}
         onQuickDestination={onSelectDestination}
@@ -279,7 +315,7 @@ export function HomePageView({
               id="home-dest"
               value={destination}
               onChange={(e) =>
-                setDestination(e.target.value as 'all' | DestinationName)
+                setDestination(e.target.value)
               }
               className="w-full rounded-md border border-light-outline-variant bg-light-surface px-3.5 py-2.5 text-body-md text-light-on-surface focus:outline-none focus:border-light-primary focus:ring-2 focus:ring-light-primary-container"
             >
@@ -320,7 +356,6 @@ export function HomePageView({
         </form>
       </CoastHeroSection>
 
-      {/* Featured Vessels Along the Coast */}
       <section id="featured-boats" className="py-12 lg:py-16 border-b border-light-outline-variant bg-light-surface">
         <div className="max-w-7xl mx-auto px-4 lg:px-6 flex flex-col gap-8">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
@@ -436,7 +471,6 @@ export function HomePageView({
         </div>
       </section>
 
-      {/* Explore the Kenyan Coast (5 Destinations) */}
       <section id="destinations" className="py-12 lg:py-16 bg-light-surface-container">
         <div className="max-w-7xl mx-auto px-4 lg:px-6">
           <div className="mb-8">
@@ -478,7 +512,6 @@ export function HomePageView({
         </div>
       </section>
 
-      {/* Explore Popular Coastal Experiences (8 Category Tiles) */}
       <section className="py-12 lg:py-16 bg-light-surface">
         <div className="max-w-7xl mx-auto px-4 lg:px-6">
           <div className="mb-8">
@@ -520,7 +553,6 @@ export function HomePageView({
         </div>
       </section>
 
-      {/* How PwaniGo Works */}
       <section id="how-it-works" className="py-12 lg:py-16 bg-light-surface">
         <div className="max-w-7xl mx-auto px-4 lg:px-6">
           <div className="max-w-2xl mb-10">
@@ -558,7 +590,6 @@ export function HomePageView({
         </div>
       </section>
 
-      {/* Why Book With Us */}
       <section className="py-12 lg:py-16 bg-light-surface-container-low border-t border-light-outline-variant">
         <div className="max-w-7xl mx-auto px-4 lg:px-6 flex flex-col gap-12">
           <div>
@@ -593,7 +624,6 @@ export function HomePageView({
             </div>
           </div>
 
-          {/* Testimonials */}
           <div>
             <h3 className="font-headline text-headline-md text-light-on-surface mb-5">
               What Travellers Say
@@ -637,7 +667,6 @@ export function HomePageView({
         </div>
       </section>
 
-      {/* Become a Provider Banner */}
       <section id="become-provider" className="py-12 lg:py-16 bg-light-surface text-light-on-surface border-t border-light-outline-variant">
         <div className="max-w-7xl mx-auto px-4 lg:px-6 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
           <div className="max-w-2xl">
@@ -660,7 +689,6 @@ export function HomePageView({
         </div>
       </section>
 
-      {/* Eco Stewardship & Direct Operator Promise */}
       <section className="py-12 lg:py-16 bg-light-surface">
         <div className="max-w-7xl mx-auto px-4 lg:px-6 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-6 flex flex-col gap-4">
@@ -730,7 +758,6 @@ export function HomePageView({
         </div>
       </section>
 
-      {/* Coastal Partners & Collaborators */}
       <section className="py-12 lg:py-16 border-t border-light-outline-variant bg-light-surface">
         <div className="max-w-7xl mx-auto px-4 lg:px-6 flex flex-col gap-8">
           <div className="max-w-2xl text-center">
@@ -768,7 +795,6 @@ export function HomePageView({
         </div>
       </section>
 
-      {/* Frequently Asked Questions */}
       <section className="py-12 lg:py-16 bg-light-surface border-t border-light-outline-variant">
         <div className="max-w-3xl mx-auto px-4 lg:px-6 flex flex-col gap-8">
           <div className="text-center">
@@ -823,89 +849,3 @@ export function HomePageView({
     </main>
   );
 }
-
-const PARTNERS: {
-  name: string;
-  logo: string;
-}[] = [
-  {
-    name: 'Kenya Maritime Authority',
-    logo: '/src/assets/images/kma.jpg',
-  },
-  {
-    name: 'Kenya Coast Tourist Association',
-    logo: '/src/assets/images/tra.jpg',
-  },
-  {
-    name: 'Kenya Wildlife Service',
-    logo: '/src/assets/images/tra.jpg',
-  },
-  {
-    name: 'Kenya Ferry Services',
-    logo: '/src/assets/images/tra.jpg',
-  },
-  {
-    name: 'Mombasa County Government',
-    logo: '/src/assets/images/msa.jpg',
-  },
-  {
-    name: 'Kilifi County Government',
-    logo: '/src/assets/images/klf.png',
-  },
-  {
-    name: 'Kwale County Government',
-    logo: '/src/assets/images/kwl.png',
-  },
-  {
-    name: 'Lamu County Government',
-    logo: '/src/assets/images/lm.jpg',
-  },
-  {
-    name: 'Kenya Tourism Board',
-    logo: '/src/assets/images/tra.jpg',
-  },
-  {
-    name: 'Beach Management Units',
-    logo: '/src/assets/images/tra.jpg',
-  },
-  {
-    name: 'M-Pesa / Safaricom',
-    logo: '/src/assets/images/tra.jpg',
-  },
-];
-
-const FAQS: {
-  question: string;
-  answer: string;
-}[] = [
-  {
-    question: 'How do I book a boat?',
-    answer:
-      'Select a destination, browse verified boats, pick your trip date, and confirm with a 20% M-Pesa deposit. The captain will confirm your pickup pier and time within 24 hours.',
-  },
-  {
-    question: 'Is it safe to book through PwaniGo?',
-    answer:
-      'Yes. All boat captains are verified and licensed, life vests are provided for adults and children, and VHF marine radios are onboard. Every booking includes passenger accident insurance.',
-  },
-  {
-    question: 'What payment methods are accepted?',
-    answer:
-      'We accept M-Pesa mobile money for the 20% instant deposit. The remaining balance is paid directly to the captain at the pier in cash or M-Pesa before departure.',
-  },
-  {
-    question: 'Can I cancel or modify my booking?',
-    answer:
-      'Yes. You can cancel or request changes from the My Trips page. Deposits are refundable if you cancel at least 48 hours before departure, subject to the captain\u2019s cancellation policy.',
-  },
-  {
-    question: 'Do I need an account to book?',
-    answer:
-      'No account is required to browse boats. You only need to sign in with Google or email to save bookings, message your captain, and track trips across devices.',
-  },
-  {
-    question: 'Which coasts and destinations do you cover?',
-    answer:
-      'PwaniGo operates across Diani, Watamu, Kilifi, Mombasa, and Lamu \u2014 including Kisite Marine Park, Wasini, Shela Channel, and deep-sea sport fishing charters.',
-  },
-];

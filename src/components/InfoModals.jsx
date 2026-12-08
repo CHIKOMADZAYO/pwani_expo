@@ -1,36 +1,20 @@
-import { User } from 'firebase/auth';
-import { FirebaseError } from 'firebase/app';
 import { FormEvent, useState } from 'react';
-import { COASTAL_GUIDES, CoastalGuide, DestinationName } from '../data/boats';
+import { COASTAL_GUIDES } from '../data/boats.js';
 import {
   signInWithEmail,
   signInWithGoogle,
   signOutUser,
   sendVerificationEmail,
   signUpWithEmail,
-} from '../firebase';
+} from '../firebase.js';
 import {
   cancelBookingRecord,
   sendCaptainMessage,
-  StoredBooking,
   submitGuideInquiry,
   submitProviderApplication,
-} from '../services/firestoreService';
-import { ActiveModalType } from './Navbar';
+} from '../services/firestoreService.js';
 
-interface InfoModalsProps {
-  activeModal: ActiveModalType;
-  user: User | null;
-  onClose: () => void;
-  onSelectDestination: (dest: DestinationName) => void;
-  bookings: StoredBooking[];
-}
-
-const DESTINATION_CARDS: {
-  name: DestinationName;
-  tagline: string;
-  highlights: string;
-}[] = [
+const DESTINATION_CARDS = [
   {
     name: 'Diani',
     tagline: 'South Coast Coral Reefs & Wasini Channel',
@@ -58,12 +42,8 @@ const DESTINATION_CARDS: {
   },
 ];
 
-function getEmailAuthErrorMessage(error: unknown): string {
-  if (!(error instanceof FirebaseError)) {
-    return 'Could not complete email authentication. Please try again.';
-  }
-
-  switch (error.code) {
+function getEmailAuthErrorMessage(error) {
+  switch (error && error.code) {
     case 'auth/email-already-in-use':
       return 'An account already exists for this email. Switch to sign in.';
     case 'auth/invalid-email':
@@ -85,30 +65,24 @@ function getEmailAuthErrorMessage(error: unknown): string {
   }
 }
 
-export function InfoModals({
-  activeModal,
-  user,
-  onClose,
-  onSelectDestination,
-  bookings,
-}: InfoModalsProps) {
-  const [guideFilter, setGuideFilter] = useState<'all' | DestinationName>('all');
-  const [requestedGuideIds, setRequestedGuideIds] = useState<string[]>([]);
-  const [authError, setAuthError] = useState<string | null>(null);
+export function InfoModals({ activeModal, user, onClose, onSelectDestination, bookings }) {
+  const [guideFilter, setGuideFilter] = useState('all');
+  const [requestedGuideIds, setRequestedGuideIds] = useState([]);
+  const [authError, setAuthError] = useState(null);
   const [authLoading, setAuthLoading] = useState(false);
-  const [authMode, setAuthMode] = useState<'signin' | 'signup'>('signin');
+  const [authMode, setAuthMode] = useState('signin');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [authMessage, setAuthMessage] = useState<string | null>(null);
+  const [authMessage, setAuthMessage] = useState(null);
 
   const [providerSubmitted, setProviderSubmitted] = useState(false);
   const [providerBusiness, setProviderBusiness] = useState('');
-  const [providerLocation, setProviderLocation] = useState<DestinationName>('Diani');
+  const [providerLocation, setProviderLocation] = useState('Diani');
   const [providerContact, setProviderContact] = useState('');
-  const [providerError, setProviderError] = useState<string | null>(null);
+  const [providerError, setProviderError] = useState(null);
 
-  const [messageDrafts, setMessageDrafts] = useState<Record<string, string>>({});
-  const [savingBookingId, setSavingBookingId] = useState<string | null>(null);
+  const [messageDrafts, setMessageDrafts] = useState({});
+  const [savingBookingId, setSavingBookingId] = useState(null);
 
   if (!activeModal) return null;
 
@@ -122,8 +96,8 @@ export function InfoModals({
     try {
       await signInWithGoogle();
       onClose();
-    } catch (err: any) {
-      console.error('Google sign-in error:', err?.code, err?.message);
+    } catch (err) {
+      console.error('Google sign-in error:', err && err.code, err && err.message);
       setAuthError('Google sign-in failed or was cancelled. Please try again.');
     } finally {
       setAuthLoading(false);
@@ -153,14 +127,14 @@ export function InfoModals({
         }
         onClose();
       }
-    } catch (error: unknown) {
+    } catch (error) {
       setAuthError(getEmailAuthErrorMessage(error));
     } finally {
       setAuthLoading(false);
     }
   };
 
-  const handleRequestGuide = async (guide: CoastalGuide) => {
+  const handleRequestGuide = async (guide) => {
     if (!user) {
       await handleGoogleSignIn();
       return;
@@ -175,7 +149,7 @@ export function InfoModals({
     }
   };
 
-  const handleProviderSubmit = async (e: FormEvent) => {
+  const handleProviderSubmit = async (e) => {
     e.preventDefault();
     if (!user) {
       setProviderError('Please sign in with Google first to submit your operator listing.');
@@ -195,7 +169,7 @@ export function InfoModals({
     setProviderSubmitted(true);
   };
 
-  const handleSendMessage = async (bookingId: string) => {
+  const handleSendMessage = async (bookingId) => {
     const msg = (messageDrafts[bookingId] || '').trim();
     if (!msg) return;
     setSavingBookingId(bookingId);
@@ -207,7 +181,7 @@ export function InfoModals({
     }
   };
 
-  const handleCancelBooking = async (bookingId: string) => {
+  const handleCancelBooking = async (bookingId) => {
     setSavingBookingId(bookingId);
     try {
       await cancelBookingRecord(bookingId);
@@ -216,7 +190,7 @@ export function InfoModals({
     }
   };
 
-  const modalTitleMap: Record<Exclude<ActiveModalType, null>, string> = {
+  const modalTitleMap = {
     guides: 'Verified Coastal Tour Guides',
     destinations: 'Kenyan Coast Destinations',
     about: 'How PwaniGo Works',
@@ -259,7 +233,7 @@ export function InfoModals({
                 <select
                   aria-label="Filter guides by destination"
                   value={guideFilter}
-                  onChange={(e) => setGuideFilter(e.target.value as 'all' | DestinationName)}
+                  onChange={(e) => setGuideFilter(e.target.value)}
                   className="rounded-md border border-light-outline-variant px-3 py-1.5 text-body-md text-light-on-surface"
                 >
                   <option value="all">All Locations</option>
@@ -451,7 +425,7 @@ export function InfoModals({
                       <select
                         id="prov-loc"
                         value={providerLocation}
-                        onChange={(e) => setProviderLocation(e.target.value as DestinationName)}
+                        onChange={(e) => setProviderLocation(e.target.value)}
                         className="w-full rounded-md border border-light-outline-variant px-3.5 py-2 text-body-md"
                       >
                         <option value="Diani">Diani Beach</option>
@@ -585,7 +559,7 @@ export function InfoModals({
 
           {activeModal === 'bookings' && (
             <div className="flex flex-col gap-4">
-              {bookings.length === 0 ? (
+              {!bookings || bookings.length === 0 ? (
                 <p className="text-body-md text-light-on-surface-variant">
                   You have no saved trips yet. Select any boat to make an M-Pesa deposit booking or send a trip request.
                 </p>

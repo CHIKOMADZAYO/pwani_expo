@@ -11,19 +11,11 @@ import {
   useMapsLibrary,
 } from '@vis.gl/react-google-maps';
 import { useEffect, useState } from 'react';
-import { BoatListing } from '../data/boats';
-import { BoatImage } from './BoatImage';
+import { BoatImage } from './BoatImage.jsx';
 
-const MAPS_API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY as string | undefined;
+const MAPS_API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
 
-interface CoastalPierMapProps {
-  boats: BoatListing[];
-  focusedBoat?: BoatListing;
-  heightClassName?: string;
-  onSelectBoat?: (boat: BoatListing) => void;
-}
-
-function MapBoundsController({ boats, focusedBoat }: { boats: BoatListing[]; focusedBoat?: BoatListing }) {
+function MapBoundsController({ boats, focusedBoat }) {
   const map = useMap();
   const coreLib = useMapsLibrary('core');
 
@@ -34,7 +26,7 @@ function MapBoundsController({ boats, focusedBoat }: { boats: BoatListing[]; foc
       map.setZoom(13);
       return;
     }
-    if (boats.length === 0) {
+    if (!boats || boats.length === 0) {
       map.panTo({ lat: -3.65, lng: 39.85 });
       map.setZoom(7);
       return;
@@ -44,7 +36,7 @@ function MapBoundsController({ boats, focusedBoat }: { boats: BoatListing[]; foc
       map.setZoom(12);
       return;
     }
-    if (coreLib?.LatLngBounds) {
+    if (coreLib && coreLib.LatLngBounds) {
       const bounds = new coreLib.LatLngBounds();
       boats.forEach((b) => bounds.extend(b.coordinates));
       map.fitBounds(bounds, 48);
@@ -54,19 +46,7 @@ function MapBoundsController({ boats, focusedBoat }: { boats: BoatListing[]; foc
   return null;
 }
 
-function PierMarker({
-  boat,
-  isSelected,
-  onOpen,
-  onClose,
-  onSelectBoat,
-}: {
-  boat: BoatListing;
-  isSelected: boolean;
-  onOpen: () => void;
-  onClose: () => void;
-  onSelectBoat?: (boat: BoatListing) => void;
-}) {
+function PierMarker({ boat, isSelected, onOpen, onClose, onSelectBoat }) {
   const [markerRef, marker] = useAdvancedMarkerRef();
 
   return (
@@ -144,14 +124,9 @@ function MapStatusOverlay() {
   return null;
 }
 
-export function CoastalPierMap({
-  boats,
-  focusedBoat,
-  heightClassName = 'h-[460px]',
-  onSelectBoat,
-}: CoastalPierMapProps) {
-  const [selectedBoatId, setSelectedBoatId] = useState<string | null>(
-    focusedBoat ? focusedBoat.id : boats[0]?.id ?? null
+export function CoastalPierMap({ boats, focusedBoat, heightClassName = 'h-[460px]', onSelectBoat }) {
+  const [selectedBoatId, setSelectedBoatId] = useState(
+    focusedBoat ? focusedBoat.id : (boats && boats[0] ? boats[0].id : null)
   );
 
   if (!MAPS_API_KEY) {

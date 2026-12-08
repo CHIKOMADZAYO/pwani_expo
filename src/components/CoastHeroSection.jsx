@@ -1,18 +1,6 @@
-import { ReactNode, useEffect, useRef, useState } from 'react';
-import { DestinationName } from '../data/boats';
+import { useEffect, useRef, useState } from 'react';
 
-interface CoastChapter {
-  id: string;
-  indexLabel: string;
-  tabLabel: string;
-  location: string;
-  headline: string;
-  summary: string;
-  startTime: number;
-  destinationFilter?: DestinationName;
-}
-
-const COAST_CHAPTERS: CoastChapter[] = [
+const COAST_CHAPTERS = [
   {
     id: 'sandbars',
     indexLabel: '01',
@@ -65,18 +53,8 @@ const COAST_CHAPTERS: CoastChapter[] = [
   },
 ];
 
-interface CoastHeroSectionProps {
-  onResetFilters: () => void;
-  onQuickDestination: (destination: DestinationName) => void;
-  children?: ReactNode;
-}
-
-export function CoastHeroSection({
-  onResetFilters,
-  onQuickDestination,
-  children,
-}: CoastHeroSectionProps) {
-  const videoRef = useRef<HTMLVideoElement | null>(null);
+export function CoastHeroSection({ onResetFilters, onQuickDestination, children }) {
+  const videoRef = useRef(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(true);
 
@@ -84,9 +62,7 @@ export function CoastHeroSection({
     const video = videoRef.current;
     if (!video) return;
 
-    const prefersReducedMotion = window.matchMedia(
-      '(prefers-reduced-motion: reduce)'
-    ).matches;
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     if (prefersReducedMotion) {
       video.pause();
@@ -131,7 +107,7 @@ export function CoastHeroSection({
     }
   };
 
-  const handleSelectChapter = (idx: number) => {
+  const handleSelectChapter = (idx) => {
     const video = videoRef.current;
     const target = COAST_CHAPTERS[idx];
     setActiveIndex(idx);
@@ -144,11 +120,10 @@ export function CoastHeroSection({
     }
   };
 
-  const activeChapter = COAST_CHAPTERS[activeIndex] ?? COAST_CHAPTERS[0];
+  const activeChapter = COAST_CHAPTERS[activeIndex] || COAST_CHAPTERS[0];
 
   return (
     <section className="relative overflow-hidden bg-deep-navy border-b border-light-outline-variant">
-      {/* Full-Bleed Background Video */}
       <video
         ref={videoRef}
         src="/src/assets/videos/pwani_coast_reel.mp4"
@@ -164,7 +139,6 @@ export function CoastHeroSection({
         className="absolute inset-0 w-full h-full object-cover"
       />
 
-      {/* Measured Contrast Scrims */}
       <div
         aria-hidden="true"
         className="absolute inset-0 bg-gradient-to-b from-deep-navy/80 via-deep-navy/55 to-deep-navy/90 pointer-events-none"
@@ -174,7 +148,6 @@ export function CoastHeroSection({
         className="absolute inset-0 bg-gradient-to-r from-deep-navy/75 via-deep-navy/35 to-transparent pointer-events-none"
       />
 
-      {/* Foreground Content */}
       <div className="relative z-10 max-w-7xl mx-auto px-4 lg:px-6 pt-20 pb-20 lg:pt-28 lg:pb-24 flex flex-col gap-6">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="max-w-2xl">
@@ -203,7 +176,6 @@ export function CoastHeroSection({
             </p>
           </div>
 
-          {/* Now Playing Scene Indicator & Play/Pause Control */}
           <div className="flex items-center justify-between lg:justify-end gap-4 shrink-0">
             <div className="text-left lg:text-right min-w-0">
               <p className="font-mono text-mono-md text-light-turquoise tabular-nums">
@@ -215,16 +187,11 @@ export function CoastHeroSection({
               {activeChapter.destinationFilter && (
                 <button
                   type="button"
-                  onClick={() =>
-                    onQuickDestination(activeChapter.destinationFilter!)
-                  }
+                  onClick={() => onQuickDestination(activeChapter.destinationFilter)}
                   className="mt-0.5 inline-flex items-center gap-1 text-label-md text-white/95 hover:text-light-turquoise underline underline-offset-4 cursor-pointer whitespace-nowrap"
                 >
                   <span>Explore {activeChapter.destinationFilter} boats</span>
-                  <span
-                    className="material-symbols-outlined text-title-sm"
-                    aria-hidden="true"
-                  >
+                  <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
                     arrow_forward
                   </span>
                 </button>
@@ -244,7 +211,6 @@ export function CoastHeroSection({
           </div>
         </div>
 
-        {/* Interactive Coast Highlights Strip */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pt-4 border-t border-white/20">
           <div
             role="tablist"
@@ -277,11 +243,9 @@ export function CoastHeroSection({
           </p>
         </div>
 
-        {/* Search Bar Positioned Inside Hero */}
         {children}
       </div>
 
-      {/* Interactive Chapter Progress Track Along Bottom Edge */}
       <div className="relative z-10 grid grid-cols-5 gap-1 px-0.5 bg-deep-navy/50">
         {COAST_CHAPTERS.map((chapter, idx) => (
           <button

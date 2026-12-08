@@ -1,30 +1,10 @@
 import { FormEvent, useState } from 'react';
-import { DestinationName, HERO_BACKDROP_IMAGE } from '../data/boats';
-import { ActiveModalType, PageView } from './Navbar';
 
-interface FooterProps {
-  variant: PageView;
-  onSelectDestination: (dest: DestinationName) => void;
-  onGoHome: () => void;
-  onGoDiscovery: () => void;
-  onGoAbout: () => void;
-  onGoContact: () => void;
-  onOpenModal: (modal: ActiveModalType) => void;
-}
-
-export function Footer({
-  variant,
-  onSelectDestination,
-  onGoHome,
-  onGoDiscovery,
-  onGoAbout,
-  onGoContact,
-  onOpenModal,
-}: FooterProps) {
+export function Footer({ variant, onSelectDestination, onGoHome, onGoDiscovery, onGoAbout, onGoContact, onOpenModal }) {
   const [email, setEmail] = useState('');
-  const [status, setStatus] = useState<'idle' | 'error' | 'success'>('idle');
+  const [status, setStatus] = useState('idle');
 
-  const handleNewsletterSubmit = (e: FormEvent) => {
+  const handleNewsletterSubmit = (e) => {
     e.preventDefault();
     const trimmed = email.trim();
     const isValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed);
@@ -49,13 +29,12 @@ export function Footer({
 
   return (
     <>
-      {/* Pre-Footer CTA Section */}
       <section
         aria-labelledby="prefooter-heading"
         className="relative bg-ocean-blue overflow-hidden border-t border-light-outline-variant"
       >
         <img
-          src={HERO_BACKDROP_IMAGE}
+          src="/src/assets/images/boat_sunset_dhow_1796504774109.jpg"
           alt=""
           aria-hidden="true"
           referrerPolicy="no-referrer"
@@ -106,12 +85,9 @@ export function Footer({
         </div>
       </section>
 
-      {/* Main Footer */}
       <footer id="footer-contact" className="bg-deep-navy text-light-on-primary pt-14 lg:pt-16 pb-8">
         <div className="max-w-7xl mx-auto px-4 lg:px-6">
-          {/* 4-Column Navigation & Brand Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 pb-12">
-            {/* Column 1: Brand Identity */}
             <div className="flex flex-col gap-4">
               <button
                 type="button"
@@ -215,7 +191,6 @@ export function Footer({
               </div>
             </div>
 
-            {/* Column 2: Explore */}
             <div>
               <h3 className="font-title text-title-sm text-light-on-primary mb-4">Explore</h3>
               <ul className="flex flex-col gap-2.5 text-body-md text-light-on-primary/75">
@@ -267,13 +242,12 @@ export function Footer({
               </ul>
             </div>
 
-            {/* Column 3: Popular Destinations */}
             <div>
               <h3 className="font-title text-title-sm text-light-on-primary mb-4">
                 Popular Destinations
               </h3>
               <ul className="flex flex-col gap-2.5 text-body-md text-light-on-primary/75">
-                {(['Mombasa', 'Diani', 'Watamu', 'Kilifi', 'Lamu'] as DestinationName[]).map(
+                {['Mombasa', 'Diani', 'Watamu', 'Kilifi', 'Lamu'].map(
                   (dest) => (
                     <li key={dest}>
                       <button
@@ -289,7 +263,6 @@ export function Footer({
               </ul>
             </div>
 
-            {/* Column 4: For Providers & Support */}
             <div>
               <h3 className="font-title text-title-sm text-light-on-primary mb-4">
                 For Providers &amp; Support
@@ -353,7 +326,6 @@ export function Footer({
             </div>
           </div>
 
-          {/* Newsletter Subscription Band */}
           <div className="py-8 border-t border-light-on-primary/15 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div className="max-w-md">
               <h3 className="font-title text-title-lg text-light-on-primary mb-1">
@@ -414,7 +386,6 @@ export function Footer({
             </div>
           </div>
 
-          {/* Bottom Footer Bar */}
           <div className="pt-6 border-t border-light-on-primary/15 flex flex-col sm:flex-row items-center justify-between gap-4 text-body-sm text-light-on-primary/75">
             <span>© 2026 Pwani Eco. All rights reserved.</span>
             <div className="flex flex-wrap items-center justify-center gap-6">

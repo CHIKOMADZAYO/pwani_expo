@@ -1,48 +1,23 @@
 import { useEffect, useState } from 'react';
-import { BoatListing } from '../data/boats';
-import { BoatImage } from './BoatImage';
-import { CoastalPierMap } from './CoastalPierMap';
+import { BoatImage } from './BoatImage.jsx';
+import { CoastalPierMap } from './CoastalPierMap.jsx';
 
-export interface BookingSelection {
-  boat: BoatListing;
-  date: string;
-  departureTime: string;
-  guests: number;
-  totalPrice: number;
-}
-
-interface BoatDetailsViewProps {
-  boat: BoatListing;
-  initialDate: string;
-  isFavorite: boolean;
-  onToggleFavorite: (boat: BoatListing) => void;
-  onBackToDiscovery: () => void;
-  onContinueToBooking: (selection: BookingSelection) => void;
-}
-
-export function BoatDetailsView({
-  boat,
-  initialDate,
-  isFavorite,
-  onToggleFavorite,
-  onBackToDiscovery,
-  onContinueToBooking,
-}: BoatDetailsViewProps) {
+export function BoatDetailsView({ boat, initialDate, isFavorite, onToggleFavorite, onBackToDiscovery, onContinueToBooking }) {
   const [selectedImageIdx, setSelectedImageIdx] = useState(0);
   const [date, setDate] = useState(initialDate || '2026-12-18');
   const [departureTime, setDepartureTime] = useState(
-    boat.departureSlots[0]?.label ?? '16:00 — Sunset Sail'
+    boat.departureSlots && boat.departureSlots[0] ? boat.departureSlots[0].label : '16:00 — Sunset Sail'
   );
   const [guests, setGuests] = useState(2);
   const [copiedLink, setCopiedLink] = useState(false);
 
   useEffect(() => {
     setSelectedImageIdx(0);
-    setDepartureTime(boat.departureSlots[0]?.label ?? '16:00 — Sunset Sail');
+    setDepartureTime(boat.departureSlots && boat.departureSlots[0] ? boat.departureSlots[0].label : '16:00 — Sunset Sail');
     setGuests((prev) => (prev > boat.maxCapacity ? boat.maxCapacity : prev));
   }, [boat]);
 
-  const activeImage = boat.gallery[selectedImageIdx] ?? {
+  const activeImage = (boat.gallery && boat.gallery[selectedImageIdx]) || {
     url: boat.image,
     alt: boat.title,
   };
@@ -81,7 +56,6 @@ export function BoatDetailsView({
   return (
     <main className="flex-1 bg-light-surface py-8 lg:py-10 pb-24 lg:pb-10">
       <div className="max-w-7xl mx-auto px-4 lg:px-6 flex flex-col gap-8">
-        {/* Breadcrumb & Title */}
         <div className="flex flex-col gap-3">
           <nav
             aria-label="Breadcrumb"
@@ -166,7 +140,6 @@ export function BoatDetailsView({
           </div>
         </div>
 
-        {/* Image Gallery */}
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-4">
           <div className="lg:col-span-8 relative aspect-[16/10] rounded-lg overflow-hidden border border-light-outline-variant">
             <BoatImage
@@ -201,11 +174,8 @@ export function BoatDetailsView({
           </div>
         </section>
 
-        {/* Two-Column Content + Sticky Booking Panel */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Left Details */}
           <div className="lg:col-span-8 flex flex-col gap-8">
-            {/* Key Specs */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-5 rounded-lg border border-light-outline-variant bg-light-surface">
               <div>
                 <span className="text-body-sm text-light-on-surface-variant block">
@@ -241,7 +211,6 @@ export function BoatDetailsView({
               </div>
             </div>
 
-            {/* Description */}
             <div>
               <h2 className="font-headline text-headline-md text-light-on-surface mb-3">
                 About This Boat Experience
@@ -251,7 +220,6 @@ export function BoatDetailsView({
               </p>
             </div>
 
-            {/* Included / Excluded */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-6 border-t border-light-outline-variant">
               <div>
                 <h3 className="font-title text-title-lg text-light-on-surface mb-3">
@@ -300,7 +268,6 @@ export function BoatDetailsView({
               </div>
             </div>
 
-            {/* Operator Profile */}
             <div className="p-5 rounded-lg border border-light-outline-variant bg-light-surface flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex items-center gap-4">
                 <div className="w-14 h-14 rounded-full bg-light-primary-container text-light-on-primary-container flex items-center justify-center shrink-0">
@@ -335,7 +302,6 @@ export function BoatDetailsView({
               </button>
             </div>
 
-            {/* Departure Pier Map */}
             <div className="pt-6 border-t border-light-outline-variant">
               <div className="flex items-center justify-between gap-4 mb-3">
                 <h2 className="font-headline text-headline-md text-light-on-surface">
@@ -352,7 +318,6 @@ export function BoatDetailsView({
               />
             </div>
 
-            {/* Reviews */}
             <div className="pt-6 border-t border-light-outline-variant">
               <h2 className="font-headline text-headline-md text-light-on-surface mb-4">
                 Customer Reviews ({boat.reviewCount})
@@ -380,7 +345,6 @@ export function BoatDetailsView({
             </div>
           </div>
 
-          {/* Sticky Booking Panel */}
           <aside className="lg:col-span-4 lg:sticky lg:top-24 bg-light-surface rounded-lg border border-light-outline-variant p-6 shadow-md flex flex-col gap-4">
             <div className="flex items-baseline justify-between pb-3 border-b border-light-outline-variant">
               <div>
@@ -474,25 +438,24 @@ export function BoatDetailsView({
             </p>
           </aside>
         </div>
-      </div>
 
-      {/* Mobile Sticky Bottom Booking Bar */}
-      <div className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-light-surface border-t border-light-outline-variant px-4 py-2.5 flex items-center justify-between gap-3 shadow-lg">
-        <div>
-          <span className="text-body-sm text-light-on-surface-variant block leading-tight">
-            {guests} {guests === 1 ? 'guest' : 'guests'} · Total
-          </span>
-          <span className="font-title text-title-md text-light-primary tabular-nums">
-            KES {estimatedTotal.toLocaleString()}
-          </span>
+        <div className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-light-surface border-t border-light-outline-variant px-4 py-2.5 flex items-center justify-between gap-3 shadow-lg">
+          <div>
+            <span className="text-body-sm text-light-on-surface-variant block leading-tight">
+              {guests} {guests === 1 ? 'guest' : 'guests'} · Total
+            </span>
+            <span className="font-title text-title-md text-light-primary tabular-nums">
+              KES {estimatedTotal.toLocaleString()}
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={triggerBooking}
+            className="px-5 py-2.5 rounded-md bg-light-primary text-light-on-primary hover:bg-light-on-primary-container text-label-lg whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            Book Now
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={triggerBooking}
-          className="px-5 py-2.5 rounded-md bg-light-primary text-light-on-primary hover:bg-light-on-primary-container text-label-lg whitespace-nowrap shrink-0 cursor-pointer"
-        >
-          Book Now
-        </button>
       </div>
     </main>
   );

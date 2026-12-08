@@ -1,12 +1,6 @@
 import { useState } from 'react';
 
-export interface BoatImageProps {
-  src: string;
-  alt: string;
-  className?: string;
-}
-
-export function BoatImage({ src, alt, className = '' }: BoatImageProps) {
+export function BoatImage({ src, alt, className = '' }) {
   const [failed, setFailed] = useState(false);
 
   if (failed) {

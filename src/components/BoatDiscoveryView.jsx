@@ -1,54 +1,15 @@
-import { FormEvent, useState } from 'react';
-import {
-  BoatCategory,
-  BoatListing,
-  DestinationName,
-  DurationCategory,
-  ExperienceCategory,
-} from '../data/boats';
-import { BoatImage } from './BoatImage';
-import { CoastalPierMap } from './CoastalPierMap';
+import { useState } from 'react';
+import { BoatImage } from './BoatImage.jsx';
+import { CoastalPierMap } from './CoastalPierMap.jsx';
 
-export type SortMode = 'recommended' | 'price-asc' | 'price-desc' | 'rating';
-export type ViewMode = 'grid' | 'list' | 'map';
-
-export interface FilterState {
-  keyword: string;
-  destination: 'all' | DestinationName;
-  tripDate: string;
-  boatTypes: BoatCategory[];
-  experienceTypes: ExperienceCategory[];
-  maxPrice: number;
-  minCapacity: number;
-  duration: 'all' | DurationCategory;
-  favoritesOnly: boolean;
-}
-
-interface BoatDiscoveryViewProps {
-  boats: BoatListing[];
-  filters: FilterState;
-  onFiltersChange: (next: FilterState) => void;
-  onResetFilters: () => void;
-  sortMode: SortMode;
-  onSortChange: (mode: SortMode) => void;
-  viewMode: ViewMode;
-  onViewModeChange: (mode: ViewMode) => void;
-  extraLoaded: boolean;
-  onLoadMore: () => void;
-  onSelectBoat: (boat: BoatListing) => void;
-  favoriteIds: string[];
-  onToggleFavorite: (boat: BoatListing) => void;
-  onGoHome: () => void;
-}
-
-const BOAT_TYPE_OPTIONS: { value: BoatCategory; label: string }[] = [
+const BOAT_TYPE_OPTIONS = [
   { value: 'Dhow', label: 'Traditional Dhow' },
   { value: 'Motorboat', label: 'Private Motorboat' },
   { value: 'Glass-Bottom', label: 'Glass-Bottom Boat' },
   { value: 'Fishing', label: 'Sport Fishing Vessel' },
 ];
 
-const EXPERIENCE_TYPE_OPTIONS: { value: ExperienceCategory; label: string }[] = [
+const EXPERIENCE_TYPE_OPTIONS = [
   { value: 'Sunset Cruise', label: 'Sunset Cruise' },
   { value: 'Snorkelling', label: 'Snorkelling & Reef' },
   { value: 'Private Trip', label: 'Private Charter' },
@@ -70,10 +31,10 @@ export function BoatDiscoveryView({
   favoriteIds,
   onToggleFavorite,
   onGoHome,
-}: BoatDiscoveryViewProps) {
+}) {
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
 
-  const toggleBoatType = (type: BoatCategory) => {
+  const toggleBoatType = (type) => {
     const exists = filters.boatTypes.includes(type);
     const next = exists
       ? filters.boatTypes.filter((t) => t !== type)
@@ -81,7 +42,7 @@ export function BoatDiscoveryView({
     onFiltersChange({ ...filters, boatTypes: next });
   };
 
-  const toggleExperienceType = (exp: ExperienceCategory) => {
+  const toggleExperienceType = (exp) => {
     const exists = filters.experienceTypes.includes(exp);
     const next = exists
       ? filters.experienceTypes.filter((e) => e !== exp)
@@ -89,7 +50,7 @@ export function BoatDiscoveryView({
     onFiltersChange({ ...filters, experienceTypes: next });
   };
 
-  const handleSearchSubmit = (e: FormEvent) => {
+  const handleSearchSubmit = (e) => {
     e.preventDefault();
   };
 
@@ -230,7 +191,7 @@ export function BoatDiscoveryView({
           onChange={(e) =>
             onFiltersChange({
               ...filters,
-              duration: e.target.value as FilterState['duration'],
+              duration: e.target.value,
             })
           }
           className="w-full rounded-md border border-light-outline-variant bg-light-surface px-3 py-2 text-body-md text-light-on-surface focus:outline-none focus:border-light-primary"
@@ -245,7 +206,6 @@ export function BoatDiscoveryView({
 
   return (
     <main className="flex-1 bg-light-surface">
-      {/* Page Header & Search */}
       <section className="border-b border-light-outline-variant py-8 bg-light-surface">
         <div className="max-w-7xl mx-auto px-4 lg:px-6 flex flex-col gap-5">
           <div>
@@ -307,7 +267,7 @@ export function BoatDiscoveryView({
                 onChange={(e) =>
                   onFiltersChange({
                     ...filters,
-                    destination: e.target.value as FilterState['destination'],
+                    destination: e.target.value,
                   })
                 }
                 className="w-full rounded-md border border-light-outline-variant bg-light-surface px-3.5 py-2.5 text-body-md text-light-on-surface focus:outline-none focus:border-light-primary focus:ring-2 focus:ring-light-primary-container"
@@ -352,17 +312,13 @@ export function BoatDiscoveryView({
         </div>
       </section>
 
-      {/* Main Marketplace Grid */}
       <section className="py-8 lg:py-10 bg-light-surface">
         <div className="max-w-7xl mx-auto px-4 lg:px-6 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Desktop Filter Sidebar */}
           <aside className="hidden lg:flex lg:col-span-3 bg-light-surface rounded-lg border border-light-outline-variant p-5 flex-col">
             {renderFilterControls()}
           </aside>
 
-          {/* Listings Column */}
           <div className="lg:col-span-9 flex flex-col gap-6">
-            {/* Toolbar */}
             <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-light-outline-variant">
               <div className="flex items-center gap-3">
                 <button
@@ -387,7 +343,7 @@ export function BoatDiscoveryView({
                   id="sort-select"
                   aria-label="Sort boat listings"
                   value={sortMode}
-                  onChange={(e) => onSortChange(e.target.value as SortMode)}
+                  onChange={(e) => onSortChange(e.target.value)}
                   className="rounded-md border border-light-outline-variant bg-light-surface px-3 py-2 text-body-md text-light-on-surface focus:outline-none focus:border-light-primary"
                 >
                   <option value="recommended">Sort: Recommended</option>
@@ -449,7 +405,6 @@ export function BoatDiscoveryView({
               </div>
             </div>
 
-            {/* Interactive Pier Map View */}
             {viewMode === 'map' ? (
               <div className="flex flex-col gap-5">
                 <CoastalPierMap
@@ -635,7 +590,6 @@ export function BoatDiscoveryView({
         </div>
       </section>
 
-      {/* Mobile Filter Drawer */}
       {mobileFilterOpen && (
         <div
           role="dialog"

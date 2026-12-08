@@ -1,29 +1,16 @@
-import { User } from 'firebase/auth';
 import { useState } from 'react';
 
-export type ActiveModalType =
-  | null
-  | 'guides'
-  | 'destinations'
-  | 'about'
-  | 'provider'
-  | 'auth'
-  | 'bookings';
+export const ActiveModalTypes = [
+  null,
+  'guides',
+  'destinations',
+  'about',
+  'provider',
+  'auth',
+  'bookings',
+];
 
-export type PageView = 'home' | 'discovery' | 'details' | 'about' | 'contact';
-
-interface NavbarProps {
-  currentView: PageView;
-  onGoHome: () => void;
-  onGoDiscovery: () => void;
-  onGoAbout: () => void;
-  onGoContact: () => void;
-  onOpenModal: (modal: ActiveModalType) => void;
-  user: User | null;
-  onSignOut: () => void;
-  bookingCount: number;
-  favoriteCount: number;
-}
+export const PageViews = ['home', 'discovery', 'details', 'about', 'contact'];
 
 export function Navbar({
   currentView,
@@ -36,15 +23,15 @@ export function Navbar({
   onSignOut,
   bookingCount,
   favoriteCount,
-}: NavbarProps) {
+}) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const handleNavClick = (action: () => void) => {
+  const handleNavClick = (action) => {
     setMobileMenuOpen(false);
     action();
   };
 
-  const userLabel = user?.displayName || user?.email || '';
+  const userLabel = (user && user.displayName) || (user && user.email) || '';
 
   return (
     <header className="sticky top-0 z-40 bg-light-surface border-b border-light-outline-variant">

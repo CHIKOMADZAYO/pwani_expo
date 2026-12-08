@@ -1,38 +1,24 @@
-import { User } from 'firebase/auth';
 import { FormEvent, useEffect, useState } from 'react';
-import { signInWithGoogle } from '../firebase';
-import { createBookingRecord } from '../services/firestoreService';
-import { BookingSelection } from './BoatDetailsView';
+import { signInWithGoogle } from '../firebase.js';
+import { createBookingRecord } from '../services/firestoreService.js';
 
 const INSURANCE_NOTICE =
   "Passenger accident insurance is included for this trip. Ask your operator for the applicable policy terms, coverage limits, exclusions, and claims instructions before departure. Coverage is subject to the insurer's policy.";
 
-interface BookingModalProps {
-  selection: BookingSelection | null;
-  user: User | null;
-  onClose: () => void;
-}
-
-export function BookingModal({ selection, user, onClose }: BookingModalProps) {
-  const [guestName, setGuestName] = useState(user?.displayName ?? '');
+export function BookingModal({ selection, user, onClose }) {
+  const [guestName, setGuestName] = useState((user && user.displayName) || '');
   const [guestPhone, setGuestPhone] = useState('');
-  const [guestEmail, setGuestEmail] = useState(user?.email ?? '');
+  const [guestEmail, setGuestEmail] = useState((user && user.email) || '');
   const [notes, setNotes] = useState('');
-  const [paymentMethod, setPaymentMethod] = useState<'mpesa_deposit' | 'pay_at_pier'>(
-    'mpesa_deposit'
-  );
+  const [paymentMethod, setPaymentMethod] = useState('mpesa_deposit');
   const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [confirmation, setConfirmation] = useState<{
-    reference: string;
-    depositAmount: number;
-    paymentMethod: 'mpesa_deposit' | 'pay_at_pier';
-  } | null>(null);
+  const [error, setError] = useState(null);
+  const [confirmation, setConfirmation] = useState(null);
 
   useEffect(() => {
     if (user) {
-      setGuestName((prev) => prev || user.displayName || '');
-      setGuestEmail((prev) => prev || user.email || '');
+      setGuestName((prev) => prev || (user.displayName || ''));
+      setGuestEmail((prev) => prev || (user.email || ''));
     }
   }, [user]);
 
@@ -57,7 +43,7 @@ export function BookingModal({ selection, user, onClose }: BookingModalProps) {
     }
   };
 
-  const handleSubmit = async (e: FormEvent) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!user) {
       setError('Please sign in with Google first so we can save your booking confirmation.');
