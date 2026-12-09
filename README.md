@@ -23,6 +23,11 @@ cp .env.example .env
 
 `GEMINI_API_KEY` is for Gemini AI API calls (server-only, never exposed to the browser).
 `VITE_GOOGLE_MAPS_API_KEY` is for the Google Maps JavaScript API and is required client-side — restrict it by HTTP referrer in Google Cloud Console.
+`VITE_API_BASE_URL` points to the Django API for M-Pesa checkout. It defaults to
+`http://localhost:8000` during development and the current origin in production.
+Never put Daraja credentials in a `VITE_*` variable.
+
+See [`../backend/README.md`](../backend/README.md) for Django and Daraja setup.
 
 ## Run locally
 

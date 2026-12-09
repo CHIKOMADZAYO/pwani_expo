@@ -1,6 +1,7 @@
 import { FormEvent, useEffect, useState } from 'react';
 import { signInWithGoogle } from '../firebase.js';
 import { createBookingRecord } from '../services/firestoreService.js';
+import { initiateMpesaPayment } from '../services/paymentApi.js';
 
 const INSURANCE_NOTICE =
   "Passenger accident insurance is included for this trip. Ask your operator for the applicable policy terms, coverage limits, exclusions, and claims instructions before departure. Coverage is subject to the insurer's policy.";
@@ -87,11 +88,33 @@ export function BookingModal({ selection, user, onClose }) {
         operatorName: selection.boat.operator.name,
       });
 
-      setConfirmation({
-        reference: refCode,
-        depositAmount,
-        paymentMethod,
-      });
+      if (paymentMethod === 'mpesa_deposit') {
+        try {
+          await initiateMpesaPayment({
+            amount: depositAmount,
+            phoneNumber: guestPhone.trim(),
+            reference: refCode,
+          });
+          setConfirmation({
+            reference: refCode,
+            depositAmount,
+            paymentMethod,
+          });
+        } catch (paymentError) {
+          setConfirmation({
+            reference: refCode,
+            depositAmount,
+            paymentMethod,
+            paymentError: paymentError.message,
+          });
+        }
+      } else {
+        setConfirmation({
+          reference: refCode,
+          depositAmount,
+          paymentMethod,
+        });
+      }
     } catch {
       setError('Could not save your booking right now. Please try again.');
     } finally {
@@ -127,9 +150,20 @@ export function BookingModal({ selection, user, onClose }) {
 
         {confirmation ? (
           <div className="p-6 flex flex-col gap-5">
-            <div className="p-4 rounded-md bg-success-container text-on-success-container flex items-start gap-3">
-              <span className="material-symbols-outlined text-success text-headline-md shrink-0" aria-hidden="true">
-                check_circle
+            <div
+              className={`p-4 rounded-md flex items-start gap-3 ${
+                confirmation.paymentError
+                  ? 'bg-error-container text-on-error-container'
+                  : 'bg-success-container text-on-success-container'
+              }`}
+            >
+              <span
+                className={`material-symbols-outlined text-headline-md shrink-0 ${
+                  confirmation.paymentError ? 'text-error' : 'text-success'
+                }`}
+                aria-hidden="true"
+              >
+                {confirmation.paymentError ? 'warning' : 'check_circle'}
               </span>
               <div>
                 <p className="font-title text-title-sm">
@@ -137,7 +171,9 @@ export function BookingModal({ selection, user, onClose }) {
                 </p>
                 <p className="text-body-sm mt-0.5">
                   {confirmation.paymentMethod === 'mpesa_deposit'
-                    ? `Your booking request and 20% M-Pesa deposit intent (KES ${confirmation.depositAmount.toLocaleString()}) have been saved. Payment has not been verified; ${selection.boat.operator.name} will follow up.`
+                    ? confirmation.paymentError
+                      ? `Your booking was saved, but we could not confirm the M-Pesa prompt: ${confirmation.paymentError} Please contact ${selection.boat.operator.name} before retrying.`
+                      : `An M-Pesa prompt for KES ${confirmation.depositAmount.toLocaleString()} was sent to your phone. Enter your M-Pesa PIN to approve it. Payment is pending Safaricom confirmation; ${selection.boat.operator.name} will follow up.`
                     : `Your request has been saved and sent to ${selection.boat.operator.name}. You can message the captain anytime from My Trips.`}
                 </p>
               </div>
