@@ -63,6 +63,10 @@ export function getAIDemandOverview(days = 30) {
   return apiRequest(`/api/v1/ai/demand/?days=${encodeURIComponent(days)}`);
 }
 
+export function getAIDemandForecast(days = 7) {
+  return apiRequest(`/api/v1/ai/demand/forecast/?days=${encodeURIComponent(days)}`);
+}
+
 export function getAIProviderMap(filters = {}) {
   const params = new URLSearchParams();
   if (filters.destination) params.set('destination', filters.destination);

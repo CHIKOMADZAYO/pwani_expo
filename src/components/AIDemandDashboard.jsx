@@ -5,7 +5,11 @@ import {
   Map as GoogleMap,
   Pin,
 } from '@vis.gl/react-google-maps';
-import { getAIDemandOverview, getAIProviderMap } from '../services/appApi.js';
+import {
+  getAIDemandForecast,
+  getAIDemandOverview,
+  getAIProviderMap,
+} from '../services/appApi.js';
 
 const MAPS_API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
 
@@ -13,7 +17,7 @@ function DemandMap({ markers }) {
   if (!MAPS_API_KEY) {
     return (
       <div className="flex h-full min-h-72 items-center justify-center rounded-xl bg-soft-grey p-6 text-center text-sm text-light-on-surface-variant">
-        Add VITE_GOOGLE_MAPS_API_KEY to display the provider map. Location data is still available in the table.
+        Add VITE_GOOGLE_MAPS_API_KEY to display the provider map. The destination demand summary remains available below.
       </div>
     );
   }
@@ -54,6 +58,7 @@ function StatCard({ label, value, detail }) {
 export function AIDemandDashboard({ onGoHome }) {
   const [days, setDays] = useState(30);
   const [demand, setDemand] = useState(null);
+  const [forecast, setForecast] = useState(null);
   const [mapData, setMapData] = useState(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
@@ -62,11 +67,12 @@ export function AIDemandDashboard({ onGoHome }) {
     let active = true;
     setLoading(true);
     setError('');
-    Promise.all([getAIDemandOverview(days), getAIProviderMap()])
-      .then(([nextDemand, nextMap]) => {
+    Promise.all([getAIDemandOverview(days), getAIProviderMap(), getAIDemandForecast()])
+      .then(([nextDemand, nextMap, nextForecast]) => {
         if (!active) return;
         setDemand(nextDemand);
         setMapData(nextMap);
+        setForecast(nextForecast);
       })
       .catch((requestError) => {
         if (active) setError(requestError.message);
@@ -83,6 +89,10 @@ export function AIDemandDashboard({ onGoHome }) {
   const highDemand = destinations.filter((item) => item.demand_level === 'high').length;
   const availableSeats = destinations.reduce((sum, item) => sum + item.available_seats, 0);
   const pendingGuests = destinations.reduce((sum, item) => sum + item.pending_requested_guests, 0);
+  const predictedBookings = forecast?.destinations.reduce(
+    (sum, item) => sum + item.predicted_bookings,
+    0,
+  ) ?? 0;
   const markers = mapData?.markers ?? [];
 
   return (
@@ -126,11 +136,12 @@ export function AIDemandDashboard({ onGoHome }) {
         <p className="py-16 text-center text-sm text-light-on-surface-variant" aria-live="polite">Loading current demand data…</p>
       ) : (
         <>
-          <section aria-label="Demand summary" className="mt-7 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <section aria-label="Demand summary" className="mt-7 grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
             <StatCard label="Destinations tracked" value={destinations.length} detail={`Next ${days} days`} />
             <StatCard label="High demand areas" value={highDemand} detail="Pending requests exceed available seats" />
             <StatCard label="Available seats" value={availableSeats} detail="Across verified upcoming departures" />
             <StatCard label="Guests awaiting response" value={pendingGuests} detail="Requested bookings not yet accepted" />
+            <StatCard label="7-day booking baseline" value={predictedBookings} detail={forecast?.has_historical_data ? 'Estimated from recorded history' : 'No history; baseline is zero'} />
           </section>
 
           <section className="mt-7 grid gap-6 xl:grid-cols-[1.15fr_0.85fr]">
