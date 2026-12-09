@@ -1,12 +1,16 @@
-import { FormEvent, useEffect, useState } from 'react';
-import { signInWithGoogle } from '../firebase.js';
-import { createBookingRecord } from '../services/firestoreService.js';
-import { initiateMpesaPayment } from '../services/paymentApi.js';
+import { useEffect, useState } from 'react';
+import { createBooking } from '../services/appApi.js';
 
 const INSURANCE_NOTICE =
   "Passenger accident insurance is included for this trip. Ask your operator for the applicable policy terms, coverage limits, exclusions, and claims instructions before departure. Coverage is subject to the insurer's policy.";
 
-export function BookingModal({ selection, user, onClose }) {
+export function BookingModal({
+  selection,
+  user,
+  onClose,
+  onSignInRequest,
+  onBookingCreated,
+}) {
   const [guestName, setGuestName] = useState((user && user.displayName) || '');
   const [guestPhone, setGuestPhone] = useState('');
   const [guestEmail, setGuestEmail] = useState((user && user.email) || '');
@@ -35,19 +39,10 @@ export function BookingModal({ selection, user, onClose }) {
       ? Math.round(selection.totalPrice * 0.2)
       : 0;
 
-  const handleGoogleSignIn = async () => {
-    setError(null);
-    try {
-      await signInWithGoogle();
-    } catch {
-      setError('Google sign-in was cancelled or blocked. Please allow the popup to save your trip.');
-    }
-  };
-
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!user) {
-      setError('Please sign in with Google first so we can save your booking confirmation.');
+      setError('Please sign in first so we can save your booking request.');
       return;
     }
 
@@ -63,60 +58,30 @@ export function BookingModal({ selection, user, onClose }) {
     setSubmitting(true);
     setError(null);
 
-    const refCode = `PG-${Math.floor(100000 + Math.random() * 900000)}`;
     try {
-      await createBookingRecord({
-        userId: user.uid,
-        reference: refCode,
-        boatId: selection.boat.id,
-        boatTitle: selection.boat.title,
-        location: selection.boat.locationDisplay,
-        date: selection.date,
-        departureTime: selection.departureTime,
+      const selectedSlot = selection.boat.departureSlots.find(
+        (slot) => slot.label === selection.departureTime
+      );
+      const booking = await createBooking({
+        experience_slug: selection.boat.id,
+        departure_date: selection.date,
+        departure_time: selectedSlot?.value || selection.departureTime.slice(0, 5),
         guests: selection.guests,
-        totalPrice: selection.totalPrice,
-        depositAmount,
-        paymentMethod,
-        paymentStatus:
-          paymentMethod === 'mpesa_deposit'
-            ? 'pending_payment_verification'
-            : 'pending_pier_payment',
-        guestName: guestName.trim(),
-        guestPhone: guestPhone.trim(),
-        guestEmail: guestEmail.trim(),
+        payment_method: paymentMethod,
+        guest_name: guestName.trim(),
+        guest_phone: guestPhone.trim(),
+        guest_email: guestEmail.trim(),
         notes: notes.trim(),
-        operatorName: selection.boat.operator.name,
       });
 
-      if (paymentMethod === 'mpesa_deposit') {
-        try {
-          await initiateMpesaPayment({
-            amount: depositAmount,
-            phoneNumber: guestPhone.trim(),
-            reference: refCode,
-          });
-          setConfirmation({
-            reference: refCode,
-            depositAmount,
-            paymentMethod,
-          });
-        } catch (paymentError) {
-          setConfirmation({
-            reference: refCode,
-            depositAmount,
-            paymentMethod,
-            paymentError: paymentError.message,
-          });
-        }
-      } else {
-        setConfirmation({
-          reference: refCode,
-          depositAmount,
-          paymentMethod,
-        });
-      }
-    } catch {
-      setError('Could not save your booking right now. Please try again.');
+      setConfirmation({
+        reference: booking.reference,
+        depositAmount: Number(booking.depositAmount),
+        paymentMethod,
+      });
+      await onBookingCreated?.();
+    } catch (submitError) {
+      setError(submitError.message || 'Could not submit your booking request. Please try again.');
     } finally {
       setSubmitting(false);
     }
@@ -150,20 +115,9 @@ export function BookingModal({ selection, user, onClose }) {
 
         {confirmation ? (
           <div className="p-6 flex flex-col gap-5">
-            <div
-              className={`p-4 rounded-md flex items-start gap-3 ${
-                confirmation.paymentError
-                  ? 'bg-error-container text-on-error-container'
-                  : 'bg-success-container text-on-success-container'
-              }`}
-            >
-              <span
-                className={`material-symbols-outlined text-headline-md shrink-0 ${
-                  confirmation.paymentError ? 'text-error' : 'text-success'
-                }`}
-                aria-hidden="true"
-              >
-                {confirmation.paymentError ? 'warning' : 'check_circle'}
+            <div className="p-4 rounded-md bg-success-container text-on-success-container flex items-start gap-3">
+              <span className="material-symbols-outlined text-success text-headline-md shrink-0" aria-hidden="true">
+                check_circle
               </span>
               <div>
                 <p className="font-title text-title-sm">
@@ -171,9 +125,7 @@ export function BookingModal({ selection, user, onClose }) {
                 </p>
                 <p className="text-body-sm mt-0.5">
                   {confirmation.paymentMethod === 'mpesa_deposit'
-                    ? confirmation.paymentError
-                      ? `Your booking was saved, but we could not confirm the M-Pesa prompt: ${confirmation.paymentError} Please contact ${selection.boat.operator.name} before retrying.`
-                      : `An M-Pesa prompt for KES ${confirmation.depositAmount.toLocaleString()} was sent to your phone. Enter your M-Pesa PIN to approve it. Payment is pending Safaricom confirmation; ${selection.boat.operator.name} will follow up.`
+                    ? `Your request has been sent to ${selection.boat.operator.name}. No payment has been taken yet. If the operator approves it, pay the 20% deposit of KES ${confirmation.depositAmount.toLocaleString()} from My Trips.`
                     : `Your request has been saved and sent to ${selection.boat.operator.name}. You can message the captain anytime from My Trips.`}
                 </p>
               </div>
@@ -254,14 +206,14 @@ export function BookingModal({ selection, user, onClose }) {
             {!user && (
               <div className="p-4 rounded-md border border-light-primary/30 bg-light-secondary-container flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <p className="text-body-sm text-light-on-secondary-container">
-                  Sign in with Google to save your booking, deposit receipt, and captain messages.
+                  Sign in with your PwaniGo account to save your booking and captain messages.
                 </p>
                 <button
                   type="button"
-                  onClick={handleGoogleSignIn}
+                  onClick={onSignInRequest}
                   className="px-4 py-2 rounded-md bg-light-primary text-light-on-primary text-label-md whitespace-nowrap shrink-0 cursor-pointer"
                 >
-                  Sign in with Google
+                  Sign in
                 </button>
               </div>
             )}
@@ -290,7 +242,7 @@ export function BookingModal({ selection, user, onClose }) {
                     M-Pesa 20% Deposit
                   </span>
                   <span className="text-body-sm text-light-primary tabular-nums">
-                    20% deposit · Operator verification required
+                    20% deposit after operator approval
                   </span>
                 </button>
                 <button
@@ -393,11 +345,7 @@ export function BookingModal({ selection, user, onClose }) {
                     : 'hover:bg-light-on-primary-container cursor-pointer'
                 }`}
               >
-                {submitting
-                  ? 'Saving...'
-                  : paymentMethod === 'mpesa_deposit'
-                    ? `Request M-Pesa Deposit (KES ${depositAmount.toLocaleString()})`
-                    : 'Submit Booking Request'}
+                {submitting ? 'Submitting...' : 'Submit Booking Request'}
               </button>
             </div>
           </form>

@@ -1,18 +1,17 @@
-import { FormEvent, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { COASTAL_GUIDES } from '../data/boats.js';
+import { login, registerAccount } from '../services/authApi.js';
 import {
-  signInWithEmail,
-  signInWithGoogle,
-  signOutUser,
-  sendVerificationEmail,
-  signUpWithEmail,
-} from '../firebase.js';
-import {
-  cancelBookingRecord,
-  sendCaptainMessage,
+  acceptBooking,
+  cancelBooking,
+  completeBooking,
+  listGuideInquiries,
+  rejectBooking,
+  sendBookingMessage,
   submitGuideInquiry,
   submitProviderApplication,
-} from '../services/firestoreService.js';
+} from '../services/appApi.js';
+import { initiateMpesaPayment } from '../services/paymentApi.js';
 
 const DESTINATION_CARDS = [
   {
@@ -42,30 +41,16 @@ const DESTINATION_CARDS = [
   },
 ];
 
-function getEmailAuthErrorMessage(error) {
-  switch (error && error.code) {
-    case 'auth/email-already-in-use':
-      return 'An account already exists for this email. Switch to sign in.';
-    case 'auth/invalid-email':
-      return 'Enter a valid email address.';
-    case 'auth/invalid-credential':
-    case 'auth/user-not-found':
-    case 'auth/wrong-password':
-      return 'Email or password is incorrect.';
-    case 'auth/weak-password':
-      return 'Choose a password with at least 6 characters.';
-    case 'auth/operation-not-allowed':
-      return 'Email/password sign-in is not enabled in Firebase.';
-    case 'auth/too-many-requests':
-      return 'Too many attempts. Please wait a while and try again.';
-    case 'auth/network-request-failed':
-      return 'Network error. Check your connection and try again.';
-    default:
-      return 'Could not complete email authentication. Please try again.';
-  }
-}
-
-export function InfoModals({ activeModal, user, onClose, onSelectDestination, bookings }) {
+export function InfoModals({
+  activeModal,
+  user,
+  onClose,
+  onOpenModal,
+  onAuthenticated,
+  onSelectDestination,
+  bookings,
+  onRefresh,
+}) {
   const [guideFilter, setGuideFilter] = useState('all');
   const [requestedGuideIds, setRequestedGuideIds] = useState([]);
   const [authError, setAuthError] = useState(null);
@@ -73,16 +58,39 @@ export function InfoModals({ activeModal, user, onClose, onSelectDestination, bo
   const [authMode, setAuthMode] = useState('signin');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [authMessage, setAuthMessage] = useState(null);
 
   const [providerSubmitted, setProviderSubmitted] = useState(false);
   const [providerBusiness, setProviderBusiness] = useState('');
   const [providerLocation, setProviderLocation] = useState('Diani');
   const [providerContact, setProviderContact] = useState('');
+  const [providerRole, setProviderRole] = useState('boat_captain');
   const [providerError, setProviderError] = useState(null);
+  const [guideError, setGuideError] = useState(null);
 
   const [messageDrafts, setMessageDrafts] = useState({});
   const [savingBookingId, setSavingBookingId] = useState(null);
+  const [bookingError, setBookingError] = useState(null);
+  const [paymentMessage, setPaymentMessage] = useState(null);
+
+  useEffect(() => {
+    let active = true;
+    if (!user) {
+      setRequestedGuideIds([]);
+      return () => {
+        active = false;
+      };
+    }
+    listGuideInquiries()
+      .then((inquiries) => {
+        if (active) setRequestedGuideIds(inquiries.map((inquiry) => inquiry.guide_id));
+      })
+      .catch((error) => {
+        if (active) setGuideError(error.message);
+      });
+    return () => {
+      active = false;
+    };
+  }, [user]);
 
   if (!activeModal) return null;
 
@@ -90,45 +98,19 @@ export function InfoModals({ activeModal, user, onClose, onSelectDestination, bo
     (g) => guideFilter === 'all' || g.destination === guideFilter
   );
 
-  const handleGoogleSignIn = async () => {
-    setAuthError(null);
-    setAuthLoading(true);
-    try {
-      await signInWithGoogle();
-      onClose();
-    } catch (err) {
-      console.error('Google sign-in error:', err && err.code, err && err.message);
-      setAuthError('Google sign-in failed or was cancelled. Please try again.');
-    } finally {
-      setAuthLoading(false);
-    }
-  };
-
   const handleEmailAuth = async () => {
     setAuthError(null);
-    setAuthMessage(null);
     setAuthLoading(true);
     try {
-      if (authMode === 'signup') {
-        await signUpWithEmail(email, password);
-        setPassword('');
-        setAuthMode('signin');
-        setAuthMessage(`We sent a verification link to ${email.trim()}. Verify your email before signing in.`);
-      } else {
-        const credential = await signInWithEmail(email, password);
-        if (!credential.user.emailVerified) {
-          try {
-            await sendVerificationEmail(credential.user);
-          } finally {
-            await signOutUser();
-          }
-          setAuthMessage(`We sent a verification link to ${email.trim()}. Verify your email before signing in.`);
-          return;
-        }
-        onClose();
-      }
+      const authenticatedUser =
+        authMode === 'signup'
+          ? await registerAccount({ email, password })
+          : await login(email, password);
+      onAuthenticated(authenticatedUser);
+      setPassword('');
+      onClose();
     } catch (error) {
-      setAuthError(getEmailAuthErrorMessage(error));
+      setAuthError(error.message);
     } finally {
       setAuthLoading(false);
     }
@@ -136,23 +118,23 @@ export function InfoModals({ activeModal, user, onClose, onSelectDestination, bo
 
   const handleRequestGuide = async (guide) => {
     if (!user) {
-      await handleGoogleSignIn();
+      onOpenModal('auth');
       return;
     }
     try {
-      await submitGuideInquiry(user.uid, guide.id, guide.name, guide.destination);
+      await submitGuideInquiry(guide);
       setRequestedGuideIds((prev) =>
         prev.includes(guide.id) ? prev : [...prev, guide.id]
       );
-    } catch {
-      // Errors surfaced via ErrorBoundary if permissions fail
+    } catch (error) {
+      setGuideError(error.message);
     }
   };
 
   const handleProviderSubmit = async (e) => {
     e.preventDefault();
     if (!user) {
-      setProviderError('Please sign in with Google first to submit your operator listing.');
+      setProviderError('Please sign in first to submit your operator listing.');
       return;
     }
     if (!providerBusiness.trim() || providerContact.trim().length < 3) {
@@ -160,13 +142,17 @@ export function InfoModals({ activeModal, user, onClose, onSelectDestination, bo
       return;
     }
     setProviderError(null);
-    await submitProviderApplication(
-      user.uid,
-      providerBusiness,
-      providerLocation,
-      providerContact
-    );
-    setProviderSubmitted(true);
+    try {
+      await submitProviderApplication({
+        business_name: providerBusiness,
+        location: providerLocation,
+        contact_info: providerContact,
+        requested_role: providerRole,
+      });
+      setProviderSubmitted(true);
+    } catch (error) {
+      setProviderError(error.message);
+    }
   };
 
   const handleSendMessage = async (bookingId) => {
@@ -174,8 +160,11 @@ export function InfoModals({ activeModal, user, onClose, onSelectDestination, bo
     if (!msg) return;
     setSavingBookingId(bookingId);
     try {
-      await sendCaptainMessage(bookingId, msg);
+      await sendBookingMessage(bookingId, msg);
       setMessageDrafts((prev) => ({ ...prev, [bookingId]: '' }));
+      await onRefresh();
+    } catch (error) {
+      setBookingError(error.message);
     } finally {
       setSavingBookingId(null);
     }
@@ -184,7 +173,38 @@ export function InfoModals({ activeModal, user, onClose, onSelectDestination, bo
   const handleCancelBooking = async (bookingId) => {
     setSavingBookingId(bookingId);
     try {
-      await cancelBookingRecord(bookingId);
+      await cancelBooking(bookingId);
+      await onRefresh();
+    } catch (error) {
+      setBookingError(error.message);
+    } finally {
+      setSavingBookingId(null);
+    }
+  };
+
+  const handleProviderBookingAction = async (bookingId, action) => {
+    setSavingBookingId(bookingId);
+    setBookingError(null);
+    try {
+      await action(bookingId);
+      await onRefresh();
+    } catch (error) {
+      setBookingError(error.message);
+    } finally {
+      setSavingBookingId(null);
+    }
+  };
+
+  const handleStartPayment = async (booking) => {
+    setSavingBookingId(booking.id);
+    setBookingError(null);
+    setPaymentMessage(null);
+    try {
+      await initiateMpesaPayment(booking.id);
+      setPaymentMessage(`M-Pesa prompt sent for booking ${booking.reference}.`);
+      await onRefresh();
+    } catch (error) {
+      setBookingError(error.message);
     } finally {
       setSavingBookingId(null);
     }
@@ -386,14 +406,14 @@ export function InfoModals({ activeModal, user, onClose, onSelectDestination, bo
                   {!user && (
                     <div className="p-3.5 rounded-md border border-light-primary/30 bg-light-secondary-container flex items-center justify-between gap-3">
                       <span className="text-body-sm text-light-on-secondary-container">
-                        Sign in with Google to track your operator onboarding application.
+                        Sign in to submit and track your application.
                       </span>
                       <button
                         type="button"
-                        onClick={handleGoogleSignIn}
+                        onClick={() => onOpenModal('auth')}
                         className="px-3 py-1.5 rounded-md bg-light-primary text-light-on-primary text-label-md whitespace-nowrap shrink-0 cursor-pointer"
                       >
-                        Sign in with Google
+                        Sign in
                       </button>
                     </div>
                   )}
@@ -417,7 +437,21 @@ export function InfoModals({ activeModal, user, onClose, onSelectDestination, bo
                       className="w-full rounded-md border border-light-outline-variant px-3.5 py-2 text-body-md"
                     />
                   </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                      <label htmlFor="prov-role" className="block text-label-md text-light-on-surface mb-1">
+                        Provider type
+                      </label>
+                      <select
+                        id="prov-role"
+                        value={providerRole}
+                        onChange={(e) => setProviderRole(e.target.value)}
+                        className="w-full rounded-md border border-light-outline-variant px-3.5 py-2 text-body-md"
+                      >
+                        <option value="boat_captain">Boat operator</option>
+                        <option value="guide">Tour guide</option>
+                      </select>
+                    </div>
                     <div>
                       <label htmlFor="prov-loc" className="block text-label-md text-light-on-surface mb-1">
                         Primary Pier / Town
@@ -480,18 +514,13 @@ export function InfoModals({ activeModal, user, onClose, onSelectDestination, bo
                 </h3>
                 <p className="text-body-md text-light-on-surface-variant mt-1">
                   {authMode === 'signup'
-                    ? 'Verify your email to access bookings and captain messages.'
+                    ? 'Create an account to save bookings and captain messages.'
                     : 'Save boats, bookings & captain messages across devices.'}
                 </p>
               </div>
               {authError && (
                 <p role="alert" className="w-full p-3 rounded-md bg-error-container text-on-error-container text-body-sm">
                   {authError}
-                </p>
-              )}
-              {authMessage && (
-                <p role="status" className="w-full p-3 rounded-md bg-success-container text-on-success-container text-body-sm">
-                  {authMessage}
                 </p>
               )}
               <form onSubmit={(e) => { e.preventDefault(); handleEmailAuth(); }} className="w-full flex flex-col gap-3">
@@ -511,7 +540,7 @@ export function InfoModals({ activeModal, user, onClose, onSelectDestination, bo
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   disabled={authLoading}
-                  minLength={authMode === 'signup' ? 6 : undefined}
+                  minLength={authMode === 'signup' ? 8 : undefined}
                   className="w-full rounded-md border border-light-outline-variant px-3.5 py-2 text-body-md"
                   required
                   autoComplete={authMode === 'signup' ? 'new-password' : 'current-password'}
@@ -526,20 +555,6 @@ export function InfoModals({ activeModal, user, onClose, onSelectDestination, bo
                   </span>
                   <span>{authLoading ? 'Processing...' : authMode === 'signup' ? 'Create account' : 'Sign in'}</span>
                 </button>
-                <p className="text-body-sm text-light-on-surface-variant">
-                  Or continue with Google:
-                </p>
-                <button
-                  type="button"
-                  disabled={authLoading}
-                  onClick={handleGoogleSignIn}
-                  className="w-full py-3 px-5 rounded-md border border-light-outline-variant bg-light-surface text-light-on-surface hover:bg-light-secondary-container text-label-lg transition-colors inline-flex items-center justify-center gap-2 cursor-pointer"
-                >
-                  <span className="material-symbols-outlined text-title-md" aria-hidden="true">
-                    login
-                  </span>
-                  <span>{authLoading ? 'Signing in...' : 'Continue with Google'}</span>
-                </button>
               </form>
               <button
                 type="button"
@@ -548,7 +563,6 @@ export function InfoModals({ activeModal, user, onClose, onSelectDestination, bo
                 onClick={() => {
                   setAuthMode(authMode === 'signin' ? 'signup' : 'signin');
                   setAuthError(null);
-                  setAuthMessage(null);
                   setPassword('');
                 }}
               >
@@ -559,95 +573,173 @@ export function InfoModals({ activeModal, user, onClose, onSelectDestination, bo
 
           {activeModal === 'bookings' && (
             <div className="flex flex-col gap-4">
+              {bookingError && (
+                <p role="alert" className="p-3 rounded-md bg-error-container text-on-error-container text-body-sm">
+                  {bookingError}
+                </p>
+              )}
+              {paymentMessage && (
+                <p role="status" className="p-3 rounded-md bg-success-container text-on-success-container text-body-sm">
+                  {paymentMessage}
+                </p>
+              )}
               {!bookings || bookings.length === 0 ? (
                 <p className="text-body-md text-light-on-surface-variant">
-                  You have no saved trips yet. Select any boat to make an M-Pesa deposit booking or send a trip request.
+                  No bookings yet. Choose an experience to submit a booking request.
                 </p>
               ) : (
-                bookings.map((b) => (
-                  <div
-                    key={b.id}
-                    className="p-4 rounded-lg border border-light-outline-variant flex flex-col gap-3"
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex items-center gap-2">
-                        <span className="font-mono text-mono-md text-light-primary">
-                          {b.reference}
-                        </span>
-                        <span
-                          className={`px-2 py-0.5 rounded text-label-sm ${
-                            b.status === 'cancelled'
-                              ? 'bg-error-container text-on-error-container'
-                              : b.paymentStatus === 'pending_payment_verification'
-                                ? 'bg-warning-container text-on-warning-container'
-                                : b.status === 'confirmed'
+                bookings.map((b) => {
+                  const isOperator = user?.roles?.includes('boat_captain');
+                  const isOwner = b.guestEmail === user?.email;
+                  const canCancel =
+                    isOwner &&
+                    (b.status === 'requested' ||
+                      (b.status === 'awaiting_payment' &&
+                        b.paymentStatus !== 'awaiting_payment') ||
+                      (b.status === 'confirmed' &&
+                        b.paymentStatus === 'pending_pier_payment'));
+                  const statusLabel = {
+                    requested: isOperator ? 'Needs your decision' : 'Awaiting operator',
+                    rejected: 'Declined',
+                    awaiting_payment:
+                      b.paymentStatus === 'failed'
+                        ? 'Payment failed'
+                        : b.paymentStatus === 'awaiting_payment'
+                          ? 'Payment pending'
+                          : 'Awaiting payment',
+                    confirmed:
+                      b.paymentStatus === 'paid' ? 'Confirmed · Paid' : 'Confirmed · Pay at pier',
+                    cancelled: 'Cancelled',
+                    completed: 'Completed',
+                  }[b.status] || b.status;
+                  return (
+                    <div
+                      key={b.id}
+                      className="p-4 rounded-lg border border-light-outline-variant flex flex-col gap-3"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                          <span className="font-mono text-mono-md text-light-primary">
+                            {b.reference}
+                          </span>
+                          <span
+                            className={`px-2 py-0.5 rounded text-label-sm ${
+                              ['cancelled', 'rejected'].includes(b.status)
+                                ? 'bg-error-container text-on-error-container'
+                                : b.status === 'confirmed' || b.status === 'completed'
                                   ? 'bg-success-container text-on-success-container'
                                   : 'bg-warning-container text-on-warning-container'
-                          }`}
-                        >
-                          {b.paymentStatus === 'pending_payment_verification'
-                            ? 'Payment Pending'
-                            : b.status === 'confirmed'
-                              ? 'Deposit Confirmed'
-                              : b.status === 'cancelled'
-                                ? 'Cancelled'
-                                : 'Pending Operator'}
+                            }`}
+                          >
+                            {statusLabel}
+                          </span>
+                        </div>
+                        <span className="font-title text-title-sm text-light-on-surface tabular-nums">
+                          KES {Number(b.totalPrice).toLocaleString()}
                         </span>
                       </div>
-                      <span className="font-title text-title-sm text-light-on-surface tabular-nums">
-                        KES {b.totalPrice.toLocaleString()}
-                      </span>
-                    </div>
 
-                    <div>
-                      <p className="font-title text-title-md text-light-on-surface">
-                        {b.boatTitle}
-                      </p>
-                      <p className="text-body-sm text-light-on-surface-variant">
-                        {b.date} · {b.departureTime} · {b.guests} guests · {b.operatorName}
-                      </p>
-                    </div>
-
-                    {b.captainMessage && (
-                      <div className="p-2.5 rounded bg-soft-grey text-body-sm text-light-on-surface">
-                        <span className="font-semibold">Note to captain:</span> {b.captainMessage}
+                      <div>
+                        <p className="font-title text-title-md text-light-on-surface">
+                          {b.boatTitle}
+                        </p>
+                        <p className="text-body-sm text-light-on-surface-variant">
+                          {b.date} · {b.departureTime} · {b.guests} guests · {b.operatorName}
+                        </p>
                       </div>
-                    )}
 
-                    {b.status !== 'cancelled' && (
-                      <div className="pt-2 border-t border-light-outline-variant flex flex-col sm:flex-row gap-2">
-                        <input
-                          type="text"
-                          maxLength={400}
-                          value={messageDrafts[b.id] ?? ''}
-                          onChange={(e) =>
-                            setMessageDrafts((prev) => ({ ...prev, [b.id]: e.target.value }))
-                          }
-                          placeholder="Message captain (e.g. pier pickup time)..."
-                          className="flex-1 rounded-md border border-light-outline-variant px-3 py-1.5 text-body-sm"
-                        />
-                        <div className="flex items-center gap-2">
+                      {b.captainMessage && (
+                        <div className="p-2.5 rounded bg-soft-grey text-body-sm text-light-on-surface">
+                          <span className="font-semibold">Note to captain:</span> {b.captainMessage}
+                        </div>
+                      )}
+
+                      {isOperator && b.status === 'requested' && (
+                        <div className="flex gap-2">
                           <button
                             type="button"
-                            disabled={savingBookingId === b.id || !(messageDrafts[b.id] || '').trim()}
-                            onClick={() => handleSendMessage(b.id)}
-                            className="px-3 py-1.5 rounded-md bg-light-primary text-light-on-primary text-label-md hover:bg-light-on-primary-container disabled:opacity-50 cursor-pointer whitespace-nowrap"
+                            disabled={savingBookingId === b.id}
+                            onClick={() => handleProviderBookingAction(b.id, acceptBooking)}
+                            className="px-3 py-1.5 rounded-md bg-light-primary text-light-on-primary text-label-md disabled:opacity-50"
                           >
-                            Send Note
+                            Accept booking
                           </button>
                           <button
                             type="button"
                             disabled={savingBookingId === b.id}
-                            onClick={() => handleCancelBooking(b.id)}
-                            className="px-3 py-1.5 rounded-md border border-error text-error text-label-md hover:bg-error-container/30 cursor-pointer whitespace-nowrap"
+                            onClick={() => handleProviderBookingAction(b.id, rejectBooking)}
+                            className="px-3 py-1.5 rounded-md border border-error text-error text-label-md disabled:opacity-50"
                           >
-                            Cancel
+                            Reject
                           </button>
                         </div>
-                      </div>
-                    )}
-                  </div>
-                ))
+                      )}
+
+                      {isOperator && b.status === 'confirmed' && (
+                        <button
+                          type="button"
+                          disabled={savingBookingId === b.id}
+                          onClick={() => handleProviderBookingAction(b.id, completeBooking)}
+                          className="self-start px-3 py-1.5 rounded-md bg-light-primary text-light-on-primary text-label-md disabled:opacity-50"
+                        >
+                          Mark experience complete
+                        </button>
+                      )}
+
+                      {isOwner &&
+                        b.status === 'awaiting_payment' &&
+                        b.paymentMethod === 'mpesa_deposit' &&
+                        b.paymentStatus !== 'awaiting_payment' && (
+                          <button
+                            type="button"
+                            disabled={savingBookingId === b.id}
+                            onClick={() => handleStartPayment(b)}
+                            className="self-start px-3 py-1.5 rounded-md bg-light-primary text-light-on-primary text-label-md disabled:opacity-50"
+                          >
+                            {savingBookingId === b.id
+                              ? 'Starting M-Pesa...'
+                              : `Pay deposit (KES ${Number(b.depositAmount).toLocaleString()})`}
+                          </button>
+                        )}
+
+                      {isOwner &&
+                        !['cancelled', 'rejected', 'completed'].includes(b.status) && (
+                          <div className="pt-2 border-t border-light-outline-variant flex flex-col sm:flex-row gap-2">
+                            <input
+                              type="text"
+                              maxLength={400}
+                              value={messageDrafts[b.id] ?? ''}
+                              onChange={(e) =>
+                                setMessageDrafts((prev) => ({ ...prev, [b.id]: e.target.value }))
+                              }
+                              placeholder="Message captain (e.g. pier pickup time)..."
+                              className="flex-1 rounded-md border border-light-outline-variant px-3 py-1.5 text-body-sm"
+                            />
+                            <div className="flex items-center gap-2">
+                              <button
+                                type="button"
+                                disabled={savingBookingId === b.id || !(messageDrafts[b.id] || '').trim()}
+                                onClick={() => handleSendMessage(b.id)}
+                                className="px-3 py-1.5 rounded-md bg-light-primary text-light-on-primary text-label-md hover:bg-light-on-primary-container disabled:opacity-50 cursor-pointer whitespace-nowrap"
+                              >
+                                Send Note
+                              </button>
+                              {canCancel && (
+                                <button
+                                  type="button"
+                                  disabled={savingBookingId === b.id}
+                                  onClick={() => handleCancelBooking(b.id)}
+                                  className="px-3 py-1.5 rounded-md border border-error text-error text-label-md hover:bg-error-container/30 cursor-pointer whitespace-nowrap"
+                                >
+                                  Cancel
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                        )}
+                    </div>
+                  );
+                })
               )}
             </div>
           )}

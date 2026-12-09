@@ -1,4 +1,3 @@
-import { onAuthStateChanged } from 'firebase/auth';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AboutPageView } from './components/AboutPageView.jsx';
 import { BoatDetailsView } from './components/BoatDetailsView.jsx';
@@ -12,13 +11,13 @@ import { HomePageView } from './components/HomePageView.jsx';
 import { InfoModals } from './components/InfoModals.jsx';
 import { Navbar } from './components/Navbar.jsx';
 import { EXTRA_BOATS, INITIAL_BOATS } from './data/boats.js';
-import { auth, signOutUser, getGoogleRedirectResult } from './firebase.js';
+import { getCurrentUser, logout } from './services/authApi.js';
 import {
-  ensureUserProfile,
-  subscribeUserBookings,
-  subscribeUserFavorites,
-  toggleFavoriteBoat,
-} from './services/firestoreService.js';
+  addFavorite,
+  listBookings,
+  listFavorites,
+  removeFavorite,
+} from './services/appApi.js';
 
 const ALL_KNOWN_BOATS = [...INITIAL_BOATS, ...EXTRA_BOATS];
 const VALID_DESTINATIONS = ['Diani', 'Watamu', 'Kilifi', 'Mombasa', 'Lamu'];
@@ -90,6 +89,7 @@ export default function App() {
   const [bookings, setBookings] = useState([]);
   const [favoriteIds, setFavoriteIds] = useState([]);
   const [quotaExceeded, setQuotaExceeded] = useState(false);
+  const [apiError, setApiError] = useState(null);
 
   useEffect(() => {
     const onQuota = () => setQuotaExceeded(true);
@@ -98,42 +98,40 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      try {
-        await getGoogleRedirectResult();
-      } catch {
-        // Redirect result may not exist on normal page loads; ignore.
-      }
-    })();
-    return () => { cancelled = true; };
-  }, []);
-
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
-      const verifiedUser = firebaseUser && firebaseUser.emailVerified ? firebaseUser : null;
-      setUser(verifiedUser);
-      setAuthReady(true);
-      if (verifiedUser) {
-        void ensureUserProfile(verifiedUser);
-      } else {
-        setBookings([]);
-        setFavoriteIds([]);
-      }
-    });
-    return unsubscribe;
-  }, []);
-
-  const uid = user ? user.uid : null;
-  useEffect(() => {
-    if (!authReady || !uid) return;
-    const unsubBookings = subscribeUserBookings(uid, setBookings);
-    const unsubFavorites = subscribeUserFavorites(uid, setFavoriteIds);
+    let active = true;
+    getCurrentUser()
+      .then((currentUser) => {
+        if (active) setUser(currentUser);
+      })
+      .catch((error) => {
+        if (active) setApiError(error.message);
+      })
+      .finally(() => {
+        if (active) setAuthReady(true);
+      });
     return () => {
-      unsubBookings();
-      unsubFavorites();
+      active = false;
     };
-  }, [authReady, uid]);
+  }, []);
+
+  const refreshAccountData = useCallback(async () => {
+    if (!user) {
+      setBookings([]);
+      setFavoriteIds([]);
+      return;
+    }
+    const [nextBookings, nextFavorites] = await Promise.all([
+      listBookings(),
+      listFavorites(),
+    ]);
+    setBookings(nextBookings);
+    setFavoriteIds(nextFavorites.map((favorite) => favorite.boat_id));
+  }, [user]);
+
+  useEffect(() => {
+    if (!authReady) return;
+    refreshAccountData().catch((error) => setApiError(error.message));
+  }, [authReady, refreshAccountData]);
 
   const pushUrlState = useCallback(
     (view, boatId, dest) => {
@@ -287,7 +285,30 @@ export default function App() {
       return;
     }
     const isFav = favoriteIds.includes(boat.id);
-    await toggleFavoriteBoat(user.uid, boat.id, boat.title, isFav);
+    try {
+      if (isFav) {
+        await removeFavorite(boat.id);
+        setFavoriteIds((prev) => prev.filter((id) => id !== boat.id));
+      } else {
+        await addFavorite(boat.id, boat.title);
+        setFavoriteIds((prev) => [...prev, boat.id]);
+      }
+      setApiError(null);
+    } catch (error) {
+      setApiError(error.message);
+    }
+  };
+
+  const handleSignOut = async () => {
+    try {
+      await logout();
+    } catch (error) {
+      setApiError(error.message);
+    } finally {
+      setUser(null);
+      setBookings([]);
+      setFavoriteIds([]);
+    }
   };
 
   return (
@@ -308,6 +329,18 @@ export default function App() {
           </span>
         </div>
       )}
+      {apiError && (
+        <div role="alert" className="bg-error-container text-on-error-container px-4 py-2 text-sm text-center">
+          {apiError}
+          <button
+            type="button"
+            className="ml-3 underline"
+            onClick={() => setApiError(null)}
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
 
       <Navbar
         currentView={currentView}
@@ -317,7 +350,7 @@ export default function App() {
         onGoContact={handleGoContact}
         onOpenModal={setActiveModal}
         user={user}
-        onSignOut={() => void signOutUser()}
+        onSignOut={() => void handleSignOut()}
         bookingCount={bookings.length}
         favoriteCount={favoriteIds.length}
       />
@@ -397,14 +430,18 @@ export default function App() {
         selection={pendingBooking}
         user={user}
         onClose={() => setPendingBooking(null)}
+        onBookingCreated={() => refreshAccountData().catch((error) => setApiError(error.message))}
       />
 
       <InfoModals
         activeModal={activeModal}
         user={user}
+        onAuthenticated={setUser}
         onClose={() => setActiveModal(null)}
+        onOpenModal={setActiveModal}
         onSelectDestination={handleSelectDestination}
         bookings={bookings}
+        onRefresh={() => refreshAccountData().catch((error) => setApiError(error.message))}
       />
     </div>
   );

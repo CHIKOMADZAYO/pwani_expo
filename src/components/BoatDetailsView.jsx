@@ -44,10 +44,14 @@ export function BoatDetailsView({ boat, initialDate, isFavorite, onToggleFavorit
   };
 
   const triggerBooking = () => {
+    const selectedSlot = boat.departureSlots.find(
+      (slot) => slot.label === departureTime
+    );
     onContinueToBooking({
       boat,
       date,
       departureTime,
+      departureTimeValue: selectedSlot?.value || departureTime.slice(0, 5),
       guests,
       totalPrice: estimatedTotal,
     });
