@@ -6,9 +6,13 @@ import {
   Pin,
 } from '@vis.gl/react-google-maps';
 import {
+  approveProviderAllocation,
   getAIDemandForecast,
+  getAIAllocationRecommendations,
   getAIDemandOverview,
   getAIProviderMap,
+  generateAIAllocations,
+  rejectProviderAllocation,
 } from '../services/appApi.js';
 
 const MAPS_API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
@@ -59,20 +63,30 @@ export function AIDemandDashboard({ onGoHome }) {
   const [days, setDays] = useState(30);
   const [demand, setDemand] = useState(null);
   const [forecast, setForecast] = useState(null);
+  const [recommendations, setRecommendations] = useState([]);
   const [mapData, setMapData] = useState(null);
   const [error, setError] = useState('');
+  const [allocationMessage, setAllocationMessage] = useState('');
   const [loading, setLoading] = useState(true);
+  const [allocating, setAllocating] = useState(false);
+  const [savingAllocationId, setSavingAllocationId] = useState(null);
 
   useEffect(() => {
     let active = true;
     setLoading(true);
     setError('');
-    Promise.all([getAIDemandOverview(days), getAIProviderMap(), getAIDemandForecast()])
-      .then(([nextDemand, nextMap, nextForecast]) => {
+    Promise.all([
+      getAIDemandOverview(days),
+      getAIProviderMap(),
+      getAIDemandForecast(),
+      getAIAllocationRecommendations(),
+    ])
+      .then(([nextDemand, nextMap, nextForecast, nextRecommendations]) => {
         if (!active) return;
         setDemand(nextDemand);
         setMapData(nextMap);
         setForecast(nextForecast);
+        setRecommendations(nextRecommendations);
       })
       .catch((requestError) => {
         if (active) setError(requestError.message);
@@ -93,6 +107,41 @@ export function AIDemandDashboard({ onGoHome }) {
     (sum, item) => sum + item.predicted_bookings,
     0,
   ) ?? 0;
+
+  const handleGenerateAllocations = async () => {
+    setAllocating(true);
+    setError('');
+    setAllocationMessage('');
+    try {
+      const result = await generateAIAllocations(days);
+      setRecommendations((previous) => [
+        ...result.recommendations,
+        ...previous.filter((item) => !result.recommendations.some((next) => next.id === item.id)),
+      ]);
+      setAllocationMessage(
+        `${result.recommendations.length} recommendations generated from ${result.demand_targets} booking shortages.`,
+      );
+    } catch (requestError) {
+      setError(requestError.message);
+    } finally {
+      setAllocating(false);
+    }
+  };
+
+  const handleAdminDecision = async (recommendation, approve) => {
+    setSavingAllocationId(recommendation.id);
+    setError('');
+    try {
+      const updated = approve
+        ? await approveProviderAllocation(recommendation.id)
+        : await rejectProviderAllocation(recommendation.id);
+      setRecommendations((previous) => previous.map((item) => item.id === updated.id ? updated : item));
+    } catch (requestError) {
+      setError(requestError.message);
+    } finally {
+      setSavingAllocationId(null);
+    }
+  };
   const markers = mapData?.markers ?? [];
 
   return (
@@ -191,6 +240,65 @@ export function AIDemandDashboard({ onGoHome }) {
                 </table>
               </div>
             </article>
+          </section>
+
+          <section className="mt-7 rounded-xl border border-light-outline-variant bg-light-surface p-5">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h2 className="text-lg font-semibold text-light-on-surface">Provider allocation</h2>
+                <p className="mt-1 text-sm text-light-on-surface-variant">
+                  CP-SAT matches declared provider windows to real booking shortages, distance, consent areas, and booking conflicts.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => void handleGenerateAllocations()}
+                disabled={allocating}
+                className="rounded-lg bg-light-primary px-4 py-2.5 text-sm font-semibold text-light-on-primary hover:bg-light-on-primary-container disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {allocating ? 'Optimizing…' : 'Generate recommendations'}
+              </button>
+            </div>
+            {allocationMessage && <p role="status" className="mt-4 text-sm text-emerald-800">{allocationMessage}</p>}
+            <p className="mt-2 text-xs text-light-on-surface-variant">Providers must accept before an administrator can approve. Recommendations do not alter bookings.</p>
+            <div className="mt-4 overflow-x-auto">
+              <table className="w-full min-w-[760px] text-left text-sm">
+                <thead className="border-b border-light-outline-variant text-xs uppercase tracking-wide text-light-on-surface-variant">
+                  <tr>
+                    <th className="py-3 pr-3 font-medium">Provider</th>
+                    <th className="py-3 pr-3 font-medium">Destination</th>
+                    <th className="py-3 pr-3 font-medium">Departure</th>
+                    <th className="py-3 pr-3 text-right font-medium">Guests</th>
+                    <th className="py-3 pr-3 text-right font-medium">Distance</th>
+                    <th className="py-3 pr-3 font-medium">Status</th>
+                    <th className="py-3 font-medium">Review</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {recommendations.map((item) => (
+                    <tr key={item.id} className="border-b border-light-outline-variant last:border-0">
+                      <td className="py-3 pr-3">#{item.provider_id}</td>
+                      <td className="py-3 pr-3">{item.target_destination}</td>
+                      <td className="py-3 pr-3">{new Date(item.target_departure_at).toLocaleString()}</td>
+                      <td className="py-3 pr-3 text-right tabular-nums">{item.recommended_capacity}</td>
+                      <td className="py-3 pr-3 text-right tabular-nums">{item.distance_km} km</td>
+                      <td className="py-3 pr-3 capitalize">{item.status}</td>
+                      <td className="py-3">
+                        {item.status === 'accepted' ? (
+                          <div className="flex gap-2">
+                            <button type="button" disabled={savingAllocationId === item.id} onClick={() => void handleAdminDecision(item, true)} className="rounded-md bg-light-primary px-2.5 py-1.5 text-xs font-semibold text-light-on-primary disabled:opacity-60">Approve</button>
+                            <button type="button" disabled={savingAllocationId === item.id} onClick={() => void handleAdminDecision(item, false)} className="rounded-md border border-error px-2.5 py-1.5 text-xs font-semibold text-error disabled:opacity-60">Reject</button>
+                          </div>
+                        ) : '—'}
+                      </td>
+                    </tr>
+                  ))}
+                  {recommendations.length === 0 && (
+                    <tr><td colSpan="7" className="py-8 text-center text-light-on-surface-variant">No allocation recommendations yet.</td></tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
           </section>
 
           <p className="mt-5 text-xs text-light-on-surface-variant">

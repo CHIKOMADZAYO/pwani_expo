@@ -1,8 +1,8 @@
 import { createRoot } from 'react-dom/client';
 import App from './App.jsx';
 import { ErrorBoundary } from './components/ErrorBoundary.jsx';
+import 'bootstrap/dist/css/bootstrap.min.css';
 import './index.css';
-import './theme.css';
 
 window.gm_authFailure = () => {
   window.dispatchEvent(new CustomEvent('gmp-quota-exceeded'));

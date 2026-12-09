@@ -75,6 +75,51 @@ export function getAIProviderMap(filters = {}) {
   return apiRequest(`/api/v1/ai/providers/map/${query ? `?${query}` : ''}`);
 }
 
+export async function getAIAllocationRecommendations() {
+  return getList(await apiRequest('/api/v1/ai/allocation/recommendations/'));
+}
+
+export function generateAIAllocations(days = 30) {
+  return apiRequest('/api/v1/ai/allocation/generate/', {
+    method: 'POST',
+    body: { days },
+  });
+}
+
+export async function listProviderAvailability() {
+  return getList(await apiRequest('/api/v1/providers/availability/'));
+}
+
+export async function listProviderAllocations() {
+  return getList(await apiRequest('/api/v1/providers/allocations/'));
+}
+
+export function createProviderAvailability(payload) {
+  return apiRequest('/api/v1/providers/availability/', { method: 'POST', body: payload });
+}
+
+export function acceptProviderAllocation(id) {
+  return apiRequest(`/api/v1/providers/allocations/${id}/accept/`, { method: 'POST', body: {} });
+}
+
+export function declineProviderAllocation(id, note = '') {
+  return apiRequest(`/api/v1/providers/allocations/${id}/decline/`, {
+    method: 'POST',
+    body: { note },
+  });
+}
+
+export function approveProviderAllocation(id) {
+  return apiRequest(`/api/v1/providers/allocations/${id}/approve/`, { method: 'POST', body: {} });
+}
+
+export function rejectProviderAllocation(id, note = '') {
+  return apiRequest(`/api/v1/providers/allocations/${id}/reject/`, {
+    method: 'POST',
+    body: { note },
+  });
+}
+
 export async function listGuideInquiries() {
   return getList(await apiRequest('/api/v1/guides/inquiries/'));
 }
