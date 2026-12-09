@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AboutPageView } from './components/AboutPageView.jsx';
+import { AIDemandDashboard } from './components/AIDemandDashboard.jsx';
 import { BoatDetailsView } from './components/BoatDetailsView.jsx';
 import {
   BoatDiscoveryView,
@@ -58,6 +59,8 @@ function parseInitialUrlState() {
     view = 'about';
   } else if (pageParam === 'contact') {
     view = 'contact';
+  } else if (pageParam === 'ai') {
+    view = 'ai';
   }
 
   return {
@@ -148,6 +151,8 @@ export default function App() {
         params.set('page', 'about');
       } else if (view === 'contact') {
         params.set('page', 'contact');
+      } else if (view === 'ai') {
+        params.set('page', 'ai');
       }
       const queryStr = params.toString();
       const nextUrl = queryStr ? `?${queryStr}` : window.location.pathname;
@@ -244,6 +249,12 @@ export default function App() {
   const handleGoContact = () => {
     setCurrentView('contact');
     pushUrlState('contact');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleGoAI = () => {
+    setCurrentView('ai');
+    pushUrlState('ai');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -348,6 +359,7 @@ export default function App() {
         onGoDiscovery={handleGoDiscovery}
         onGoAbout={handleGoAbout}
         onGoContact={handleGoContact}
+        onGoAI={handleGoAI}
         onOpenModal={setActiveModal}
         user={user}
         onSignOut={() => void handleSignOut()}
@@ -415,6 +427,8 @@ export default function App() {
           onSelectDestination={handleSelectDestination}
         />
       )}
+
+      {currentView === 'ai' && <AIDemandDashboard onGoHome={handleGoHome} />}
 
       <Footer
         variant={currentView}

@@ -59,6 +59,18 @@ export function submitProviderApplication(payload) {
   });
 }
 
+export function getAIDemandOverview(days = 30) {
+  return apiRequest(`/api/v1/ai/demand/?days=${encodeURIComponent(days)}`);
+}
+
+export function getAIProviderMap(filters = {}) {
+  const params = new URLSearchParams();
+  if (filters.destination) params.set('destination', filters.destination);
+  if (filters.experienceType) params.set('experience_type', filters.experienceType);
+  const query = params.toString();
+  return apiRequest(`/api/v1/ai/providers/map/${query ? `?${query}` : ''}`);
+}
+
 export async function listGuideInquiries() {
   return getList(await apiRequest('/api/v1/guides/inquiries/'));
 }

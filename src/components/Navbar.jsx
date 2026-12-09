@@ -10,7 +10,7 @@ export const ActiveModalTypes = [
   'bookings',
 ];
 
-export const PageViews = ['home', 'discovery', 'details', 'about', 'contact'];
+export const PageViews = ['home', 'discovery', 'details', 'about', 'contact', 'ai'];
 
 export function Navbar({
   currentView,
@@ -18,6 +18,7 @@ export function Navbar({
   onGoDiscovery,
   onGoAbout,
   onGoContact,
+  onGoAI,
   onOpenModal,
   user,
   onSignOut,
@@ -112,6 +113,15 @@ export function Navbar({
           >
             Contact
           </button>
+          {user?.is_staff && (
+            <button
+              type="button"
+              onClick={() => handleNavClick(onGoAI)}
+              className={`text-label-lg whitespace-nowrap shrink-0 transition-colors cursor-pointer ${currentView === 'ai' ? 'text-light-primary' : 'text-light-on-surface-variant hover:text-light-primary'}`}
+            >
+              AI Overview
+            </button>
+          )}
           <button
             type="button"
             onClick={() => handleNavClick(() => onOpenModal('provider'))}
@@ -232,6 +242,15 @@ export function Navbar({
             >
               Contact
             </button>
+            {user?.is_staff && (
+              <button
+                type="button"
+                onClick={() => handleNavClick(onGoAI)}
+                className={`py-1.5 text-left text-label-lg ${currentView === 'ai' ? 'text-light-primary' : 'text-light-on-surface-variant'}`}
+              >
+                AI Overview
+              </button>
+            )}
             <button
               type="button"
               onClick={() => handleNavClick(() => onOpenModal('provider'))}
